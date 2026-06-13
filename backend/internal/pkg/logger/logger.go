@@ -10,31 +10,31 @@ var log *zap.Logger
 // Init initializes the logger
 func Init(serviceName, logLevel, environment string) error {
 	var config zap.Config
-	
+
 	if environment == "production" {
 		config = zap.NewProductionConfig()
 	} else {
 		config = zap.NewDevelopmentConfig()
 		config.EncoderConfig.EncodeLevel = zapcore.CapitalColorLevelEncoder
 	}
-	
+
 	// Set log level
 	level, err := zapcore.ParseLevel(logLevel)
 	if err != nil {
 		level = zapcore.InfoLevel
 	}
 	config.Level = zap.NewAtomicLevelAt(level)
-	
+
 	// Add service name to all logs
 	config.InitialFields = map[string]interface{}{
 		"service": serviceName,
 	}
-	
+
 	logger, err := config.Build()
 	if err != nil {
 		return err
 	}
-	
+
 	log = logger
 	return nil
 }

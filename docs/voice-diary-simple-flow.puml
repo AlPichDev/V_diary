@@ -1,0 +1,44 @@
+@startuml
+title Voice Diary - Как это работает
+
+left to right direction
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #6366F1
+skinparam ArrowThickness 1.6
+skinparam roundcorner 14
+
+skinparam rectangle {
+  BorderColor #CBD5E1
+  FontColor #0F172A
+  BackgroundColor #FFFFFF
+}
+
+skinparam actor {
+  BorderColor #6366F1
+  FontColor #0F172A
+  BackgroundColor #EEF2FF
+}
+
+actor "Пользователь" as User
+
+rectangle "1) Создает\nголосовую запись" as Step1 #EEF2FF
+rectangle "2) Запись\nсохраняется" as Step2 #F1F5F9
+rectangle "3) AI обрабатывает:\n- транскрибация\n- эмоции\n- ключевые слова" as Step3 #EDE9FE
+rectangle "4) Готовая запись\nв дневнике:\nтекст + аналитика" as Step4 #DCFCE7
+rectangle "5) Поиск и фильтры\nпо дате/эмоциям" as Step5 #FEF3C7
+
+User --> Step1
+Step1 --> Step2
+Step2 --> Step3
+Step3 --> Step4
+Step4 --> Step5
+Step5 --> User : Быстрый доступ\nк нужным заметкам
+
+note bottom of Step3
+Обработка идет автоматически
+и статус обновляется в интерфейсе
+end note
+
+@enduml

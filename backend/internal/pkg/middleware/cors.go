@@ -12,6 +12,8 @@ func SetupCORS() *cors.Cors {
 		AllowedOrigins: []string{
 			"http://localhost:3000",
 			"http://localhost",
+			"http://95.165.80.200",
+			"http://95.165.80.200:3000",
 		},
 		AllowedMethods: []string{
 			http.MethodGet,

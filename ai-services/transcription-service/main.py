@@ -2,6 +2,8 @@ import os
 import json
 import logging
 import tempfile
+import subprocess
+import re
 from contextlib import asynccontextmanager
 
 from faster_whisper import WhisperModel
@@ -73,7 +75,7 @@ async def lifespan(app: FastAPI):
     rabbitmq_channel.basic_consume(
         queue='transcription_queue',
         on_message_callback=process_transcription_task,
-        auto_ack=True
+        auto_ack=False
     )
     
     import threading
@@ -101,6 +103,8 @@ app = FastAPI(
 def process_transcription_task(ch, method, properties, body):
     """Process a transcription task from the queue"""
     try:
+        entry_id = None
+        user_id = None
         # Decode if bytes
         if isinstance(body, bytes):
             body = body.decode('utf-8')
@@ -132,48 +136,92 @@ def process_transcription_task(ch, method, properties, body):
         
         with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as temp_file:
             temp_path = temp_file.name
+            normalized_path = None
             
             try:
                 minio_client.fget_object(bucket_name, object_name, temp_path)
                 logger.info(f"Downloaded audio file: {object_name}")
-                
-                seg_iter, info = whisper_model.transcribe(
-                    temp_path,
-                    language="ru",
-                    beam_size=5,
-                    best_of=5,
-                    temperature=0,
-                    initial_prompt=(
-                        "Это личный голосовой дневник. "
-                        "Разговорная русская речь с размышлениями, заметками и наблюдениями."
+
+                # Normalize audio before ASR: 16kHz mono + dynamic normalization.
+                normalized_path = normalize_audio_for_asr(temp_path)
+                asr_input_path = normalized_path if normalized_path else temp_path
+
+                beam_size = int(os.getenv("WHISPER_BEAM_SIZE", "8"))
+                best_of = int(os.getenv("WHISPER_BEST_OF", "8"))
+                temperature = parse_temperature(os.getenv("WHISPER_TEMPERATURE", "0,0.2,0.4"))
+                initial_prompt = os.getenv(
+                    "WHISPER_INITIAL_PROMPT",
+                    (
+                        "Это личный голосовой дневник на русском языке. "
+                        "В тексте встречаются разговорные слова, сленг, сокращения и междометия. "
+                        "Сохраняй естественную живую речь и смысл без литературной правки. "
+                        "Фразы типа 'дубль один', 'дубль два', 'дубль три' распознавай именно как слова, а не как числа или версии."
                     ),
-                    vad_filter=True,
-                    vad_parameters=dict(
-                        min_silence_duration_ms=300,
-                        speech_pad_ms=200,
-                    ),
-                    condition_on_previous_text=True,
-                    compression_ratio_threshold=2.4,
-                    log_prob_threshold=-1.0,
-                    no_speech_threshold=0.6,
-                    word_timestamps=False,
                 )
+                condition_on_previous_text = os.getenv(
+                    "WHISPER_CONDITION_ON_PREVIOUS_TEXT", "false"
+                ).lower() == "true"
+                
+                def run_transcription(vad_enabled: bool):
+                    seg_iter, info = whisper_model.transcribe(
+                        asr_input_path,
+                        task="transcribe",
+                        language="ru",
+                        beam_size=beam_size,
+                        best_of=best_of,
+                        temperature=temperature,
+                        initial_prompt=initial_prompt,
+                        vad_filter=vad_enabled,
+                        vad_parameters=dict(
+                            min_silence_duration_ms=int(os.getenv("WHISPER_VAD_MIN_SILENCE_MS", "200")),
+                            speech_pad_ms=int(os.getenv("WHISPER_VAD_SPEECH_PAD_MS", "350")),
+                        ) if vad_enabled else None,
+                        condition_on_previous_text=condition_on_previous_text,
+                        compression_ratio_threshold=float(os.getenv("WHISPER_COMPRESSION_RATIO_THRESHOLD", "2.2")),
+                        log_prob_threshold=float(os.getenv("WHISPER_LOGPROB_THRESHOLD", "-0.8")),
+                        no_speech_threshold=float(os.getenv("WHISPER_NO_SPEECH_THRESHOLD", "0.5")),
+                        word_timestamps=True,
+                    )
 
-                segments = []
-                transcription_parts = []
-                for segment in seg_iter:
-                    text = segment.text.strip()
-                    if not text:
-                        continue
-                    transcription_parts.append(text)
-                    segments.append({
-                        "start_time_ms": int(segment.start * 1000),
-                        "end_time_ms": int(segment.end * 1000),
-                        "text": text,
-                    })
+                    segments_local = []
+                    transcription_parts_local = []
+                    for segment in seg_iter:
+                        text = segment.text.strip()
+                        if not text:
+                            continue
+                        transcription_parts_local.append(text)
+                        segments_local.append({
+                            "start_time_ms": int(segment.start * 1000),
+                            "end_time_ms": int(segment.end * 1000),
+                            "text": text,
+                        })
 
-                transcription = " ".join(transcription_parts)
-                language = info.language
+                    return " ".join(transcription_parts_local).strip(), segments_local, info.language
+
+                transcription, segments, language = run_transcription(vad_enabled=True)
+                if not transcription:
+                    logger.warning(
+                        f"Empty transcription with VAD for entry {entry_id}; retrying without VAD"
+                    )
+                    transcription, segments, language = run_transcription(vad_enabled=False)
+
+                if not transcription:
+                    # Keep full pipeline moving even for nearly-silent/very noisy audio.
+                    transcription = os.getenv(
+                        "WHISPER_EMPTY_FALLBACK_TEXT",
+                        "Не удалось уверенно распознать речь в записи. Повторите запись, пожалуйста.",
+                    )
+                    segments = [{
+                        "start_time_ms": 0,
+                        "end_time_ms": 0,
+                        "text": transcription,
+                    }]
+                    language = "ru"
+                    logger.warning(
+                        f"Using fallback transcription for entry {entry_id} after empty ASR result"
+                    )
+
+                transcription = normalize_take_markers(transcription)
                 
                 logger.info(f"Transcription completed for entry: {entry_id}")
                 
@@ -197,14 +245,68 @@ def process_transcription_task(ch, method, properties, body):
                 )
                 
                 logger.info(f"Sent transcription update for entry: {entry_id}")
+                ch.basic_ack(delivery_tag=method.delivery_tag)
                 
             finally:
                 # Clean up temporary file
                 if os.path.exists(temp_path):
                     os.unlink(temp_path)
+                if normalized_path and os.path.exists(normalized_path):
+                    os.unlink(normalized_path)
         
     except Exception as e:
         logger.error(f"Error processing transcription task: {e}", exc_info=True)
+        # Retry forever until transcription succeeds.
+        ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
+
+def parse_temperature(raw: str):
+    try:
+        values = [float(item.strip()) for item in raw.split(",") if item.strip()]
+        if not values:
+            return 0.0
+        return values if len(values) > 1 else values[0]
+    except Exception:
+        return 0.0
+
+def normalize_audio_for_asr(input_path: str):
+    output_path = f"{input_path}.normalized.wav"
+    ffmpeg_cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        input_path,
+        "-ac",
+        "1",
+        "-ar",
+        "16000",
+        "-af",
+        "highpass=f=120,lowpass=f=7600,dynaudnorm",
+        output_path,
+    ]
+    try:
+        subprocess.run(ffmpeg_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        logger.info("Audio normalized for ASR")
+        return output_path
+    except Exception as err:
+        logger.warning(f"Audio normalization failed, using original file: {err}")
+        if os.path.exists(output_path):
+            os.unlink(output_path)
+        return None
+
+def normalize_take_markers(text: str):
+    normalized = text.strip()
+    # Typical misrecognition for "дубль 1/2/3": "2.1 2.2 2.3"
+    replacements = {
+        r"\b2[.,]\s*1\b": "дубль один",
+        r"\b2[.,]\s*2\b": "дубль два",
+        r"\b2[.,]\s*3\b": "дубль три",
+    }
+    for pattern, repl in replacements.items():
+        normalized = re.sub(pattern, repl, normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\bдубль\s+1\b", "дубль один", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\bдубль\s+2\b", "дубль два", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\bдубль\s+3\b", "дубль три", normalized, flags=re.IGNORECASE)
+    return normalized
 
 @app.get("/health")
 async def health_check():

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import styles from './EntryList.module.scss'
 
 interface Entry {
@@ -22,6 +22,8 @@ interface EntryListProps {
   onEntryDatesChange?: (dates: string[]) => void
 }
 
+type EntryStatusKind = 'pending' | 'transcribing' | 'transcribed' | 'analyzing' | 'completed' | 'failed' | 'unknown'
+
 export default function EntryList({
   searchQuery = '',
   activeEmotions = [],
@@ -36,20 +38,27 @@ export default function EntryList({
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [saving, setSaving] = useState(false)
+  const [liveMode, setLiveMode] = useState<'websocket' | 'polling'>('polling')
   const editInputRef = useRef<HTMLInputElement>(null)
+  const wsRef = useRef<WebSocket | null>(null)
+  const inflightRef = useRef(false)
 
-  useEffect(() => {
-    fetchEntries()
+  const getUserIDFromToken = useCallback((): string | null => {
+    try {
+      const token = localStorage.getItem('accessToken')
+      if (!token) return null
+      const parts = token.split('.')
+      if (parts.length < 2) return null
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
+      return payload.user_id || null
+    } catch {
+      return null
+    }
   }, [])
 
-  useEffect(() => {
-    if (editingId && editInputRef.current) {
-      editInputRef.current.focus()
-      editInputRef.current.select()
-    }
-  }, [editingId])
-
-  const fetchEntries = async () => {
+  const fetchEntries = useCallback(async () => {
+    if (inflightRef.current) return
+    inflightRef.current = true
     try {
       const token = localStorage.getItem('accessToken')
       const response = await fetch('/api/entries', {
@@ -63,8 +72,89 @@ export default function EntryList({
       console.error('Failed to fetch entries:', error)
     } finally {
       setLoading(false)
+      inflightRef.current = false
     }
-  }
+  }, [])
+
+  const reprocessFailedEntries = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('accessToken')
+      await fetch('/api/entries/reprocess-failed', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    } catch (error) {
+      console.error('Failed to reprocess failed entries:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchEntries()
+  }, [fetchEntries])
+
+  useEffect(() => {
+    // On page load try to recover failed entries for current user.
+    reprocessFailedEntries()
+  }, [reprocessFailedEntries])
+
+  useEffect(() => {
+    if (editingId && editInputRef.current) {
+      editInputRef.current.focus()
+      editInputRef.current.select()
+    }
+  }, [editingId])
+
+  useEffect(() => {
+    const userID = getUserIDFromToken()
+    if (!userID) return
+
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const ws = new WebSocket(`${protocol}//${window.location.host}/ws?user_id=${encodeURIComponent(userID)}`)
+    wsRef.current = ws
+
+    ws.onopen = () => setLiveMode('websocket')
+    ws.onmessage = () => {
+      fetchEntries()
+    }
+    ws.onerror = () => setLiveMode('polling')
+    ws.onclose = () => setLiveMode('polling')
+
+    return () => {
+      ws.close()
+      wsRef.current = null
+    }
+  }, [fetchEntries, getUserIDFromToken])
+
+  useEffect(() => {
+    const hasInProgress = entries.some((entry) => {
+      if (typeof entry.status === 'number') {
+        return entry.status === 1 || entry.status === 2 || entry.status === 3 || entry.status === 4
+      }
+      const s = String(entry.status).toLowerCase()
+      return (
+        s.includes('upload') ||
+        s.includes('transcrib') ||
+        s.includes('analyz') ||
+        s.includes('process') ||
+        s.includes('pending')
+      )
+    })
+
+    const intervalMs = hasInProgress ? 2000 : 10000
+    const timer = window.setInterval(() => {
+      fetchEntries()
+    }, intervalMs)
+
+    return () => window.clearInterval(timer)
+  }, [entries, fetchEntries])
+
+  useEffect(() => {
+    // While user stays on page, periodically retry failed entries.
+    const timer = window.setInterval(() => {
+      reprocessFailedEntries()
+    }, 15000)
+    return () => window.clearInterval(timer)
+  }, [reprocessFailedEntries])
 
   const startRename = (entry: Entry) => {
     setEditingId(entry.id)
@@ -186,23 +276,48 @@ export default function EntryList({
     })
   }
 
-  const getStatusText = (status: string | number) => {
-    if (typeof status === 'string') {
-      const statusMap: { [key: string]: string } = {
-        UPLOADED: 'Загружено',
-        TRANSCRIBING: 'Транскрибируется',
-        TRANSCRIBED: 'Транскрибировано',
-        ANALYZING: 'Анализируется',
-        COMPLETED: 'Готово',
-        FAILED: 'Ошибка',
+  const getStatusKind = (status: string | number): EntryStatusKind => {
+    if (typeof status === 'number') {
+      // Backend enum:
+      // 0 uploaded, 1 transcribing, 2 transcribed, 3 analyzing, 4 completed, 5 failed
+      const numberMap: Record<number, EntryStatusKind> = {
+        0: 'pending',
+        1: 'transcribing',
+        2: 'transcribed',
+        3: 'analyzing',
+        4: 'completed',
+        5: 'failed',
       }
-      return statusMap[status] || 'Обработка...'
+      return numberMap[status] ?? 'unknown'
     }
-    const statuses = [
-      'Неизвестно', 'Загружено', 'Транскрибируется',
-      'Транскрибировано', 'Анализируется', 'Готово', 'Ошибка',
-    ]
-    return statuses[status] || 'Неизвестно'
+
+    const raw = String(status).trim().toLowerCase()
+    const stringMap: Record<string, EntryStatusKind> = {
+      uploaded: 'pending',
+      pending: 'pending',
+      transcribing: 'transcribing',
+      transcribed: 'transcribed',
+      analyzing: 'analyzing',
+      processing: 'analyzing',
+      completed: 'completed',
+      failed: 'failed',
+    }
+    return stringMap[raw] ?? 'unknown'
+  }
+
+  const getStatusMeta = (status: string | number) => {
+    const kind = getStatusKind(status)
+    const statusMap: Record<EntryStatusKind, { text: string; animated: boolean; className: string; icon: string }> = {
+      pending: { text: 'Ожидает обработки', animated: true, className: styles.statusPending, icon: '🕓' },
+      transcribing: { text: 'Транскрибируется', animated: true, className: styles.statusTranscribing, icon: '🎙️' },
+      transcribed: { text: 'Транскрипция готова', animated: true, className: styles.statusTranscribed, icon: '📝' },
+      analyzing: { text: 'Анализируется', animated: true, className: styles.statusAnalyzing, icon: '🧠' },
+      completed: { text: 'Анализ завершен', animated: false, className: styles.statusCompleted, icon: '✅' },
+      failed: { text: 'Ошибка обработки', animated: false, className: styles.statusFailed, icon: '⚠️' },
+      unknown: { text: 'Обработка...', animated: true, className: styles.statusUnknown, icon: '⏳' },
+    }
+
+    return statusMap[kind]
   }
 
   const toggleExpanded = async (entryId: string, audioFileId: string) => {
@@ -243,6 +358,9 @@ export default function EntryList({
     <div className={styles.container}>
       <div className={styles.headingRow}>
         <h2 className={styles.heading}>Мои записи</h2>
+        <span className={styles.resultCount}>
+          Live: {liveMode === 'websocket' ? 'push' : 'polling'}
+        </span>
         {hasFilters && (
           <span className={styles.resultCount}>
             {filteredEntries.length} из {entries.length}
@@ -261,6 +379,7 @@ export default function EntryList({
           {filteredEntries.map((entry) => {
             const isExpanded = expandedEntry === entry.id
             const isEditing = editingId === entry.id
+            const statusMeta = getStatusMeta(entry.status)
 
             return (
               <div key={entry.id} className={styles.entry}>
@@ -357,7 +476,13 @@ export default function EntryList({
                         </span>
                       ))}
                   </div>
-                  <span className={styles.status}>{getStatusText(entry.status)}</span>
+                  <span className={`${styles.status} ${statusMeta.className}`}>
+                    <span className={styles.statusLabel}>
+                      <span className={styles.statusIcon}>{statusMeta.icon}</span>
+                      {statusMeta.text}
+                    </span>
+                    {statusMeta.animated && <span className={styles.statusPulse} />}
+                  </span>
                 </div>
               </div>
             )

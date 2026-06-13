@@ -111,6 +111,31 @@
   }
 }
 
+.rightControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.quotaBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(139, 92, 246, 0.05));
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 999px;
+  color: var(--color-text);
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: rgba(139, 92, 246, 0.75);
+  }
+}
+
 /* Filters panel */
 
 .filtersPanel {
@@ -192,6 +217,11 @@
     font-size: 0.85rem;
   }
 
+  .quotaBadge {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.7rem;
+  }
+
   .filterGroup {
     flex-direction: column;
     gap: 0.4rem;
@@ -199,5 +229,139 @@
 
   .filterLabel {
     padding-top: 0;
+  }
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+}
+
+.modal {
+  width: min(520px, 100%);
+  background: linear-gradient(180deg, #110f24, #0c0b19);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.modalHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modalTier {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+
+  h3 {
+    font-size: 1.35rem;
+  }
+}
+
+.modalTierIcon {
+  width: 2.1rem;
+  height: 2.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.2);
+}
+
+.modalTierLabel {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  margin-bottom: 0.15rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.modalRemain {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.metric {
+  background: rgba(10, 8, 24, 0.66);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.65rem;
+}
+
+.metricRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: 0.9rem;
+
+  span {
+    color: var(--color-text-secondary);
+  }
+}
+
+.progress {
+  height: 7px;
+  border-radius: 999px;
+  margin-top: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+    transition: width 0.25s ease;
+  }
+}
+
+.trialBadge {
+  color: #d7ccff;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.9rem;
+}
+
+.pricingLink {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  line-height: 1.35;
+}
+
+.closeBtn {
+  margin-top: 0.25rem;
+  align-self: flex-end;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: rgba(139, 92, 246, 0.6);
+    color: var(--color-accent);
   }
 }

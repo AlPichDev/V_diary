@@ -171,6 +171,23 @@ def analyze_emotions(text: str) -> List[str]:
 
     return emotions if emotions else [f"{EMOTION_EMOJI['спокойствие']} спокойствие"]
 
+def publish_nlp_result(entry_id: str, sentiment: str, emotions: List[str], keywords: List[str], summary: str):
+    update_message = {
+        "entry_id": entry_id,
+        "sentiment": sentiment,
+        "emotions": emotions,
+        "keywords": keywords,
+        "summary": summary,
+    }
+
+    rabbitmq_channel.queue_declare(queue='nlp_completed', durable=True)
+    rabbitmq_channel.basic_publish(
+        exchange='',
+        routing_key='nlp_completed',
+        body=json.dumps(update_message, ensure_ascii=False),
+        properties=pika.BasicProperties(delivery_mode=2),
+    )
+
 
 def process_nlp_task(ch, method, properties, body):
     try:
@@ -187,9 +204,12 @@ def process_nlp_task(ch, method, properties, body):
             message = json.loads(message)
 
         entry_id = message['entry_id']
-        transcription = message['transcription']
+        transcription = (message.get('transcription') or '').strip()
 
         logger.info(f"Processing NLP analysis for entry: {entry_id}")
+
+        if not transcription:
+            raise RuntimeError(f"empty transcription for entry: {entry_id}")
 
         sentiment = analyze_sentiment(transcription)
         emotions = analyze_emotions(transcription)
@@ -197,21 +217,12 @@ def process_nlp_task(ch, method, properties, body):
         summary = generate_summary(transcription)
 
         logger.info(f"NLP completed for entry: {entry_id} | sentiment={sentiment}, emotions={emotions}")
-
-        update_message = {
-            "entry_id": entry_id,
-            "sentiment": sentiment,
-            "emotions": emotions,
-            "keywords": keywords,
-            "summary": summary,
-        }
-
-        rabbitmq_channel.queue_declare(queue='nlp_completed', durable=True)
-        rabbitmq_channel.basic_publish(
-            exchange='',
-            routing_key='nlp_completed',
-            body=json.dumps(update_message, ensure_ascii=False),
-            properties=pika.BasicProperties(delivery_mode=2),
+        publish_nlp_result(
+            entry_id=entry_id,
+            sentiment=sentiment,
+            emotions=emotions,
+            keywords=keywords,
+            summary=summary,
         )
 
         logger.info(f"Sent NLP update for entry: {entry_id}")
@@ -219,7 +230,8 @@ def process_nlp_task(ch, method, properties, body):
 
     except Exception as e:
         logger.error(f"Error processing NLP task: {e}", exc_info=True)
-        ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
+        # Retry forever until NLP analysis succeeds.
+        ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
 
 
 @app.get("/health")

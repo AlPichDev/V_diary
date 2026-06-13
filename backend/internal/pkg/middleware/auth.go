@@ -6,8 +6,10 @@ import (
 	"strings"
 
 	"github.com/golang-jwt/jwt/v5"
+	authpb "github.com/voice-diary/backend/internal/gen/auth"
 	"github.com/voice-diary/backend/internal/pkg/logger"
 	"go.uber.org/zap"
+	"google.golang.org/grpc"
 )
 
 type contextKey string
@@ -24,12 +26,38 @@ type JWTClaims struct {
 	jwt.RegisteredClaims
 }
 
+// AdminAuthMiddleware validates JWT and checks admin role via auth-service.
+func AdminAuthMiddleware(jwtSecret string, authConn *grpc.ClientConn) func(http.Handler) http.Handler {
+	authClient := authpb.NewAuthServiceClient(authConn)
+	base := AuthMiddleware(jwtSecret)
+	return func(next http.Handler) http.Handler {
+		return base(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			userID, ok := GetUserIDFromContext(r.Context())
+			if !ok || userID == "" {
+				http.Error(w, "Unauthorized", http.StatusUnauthorized)
+				return
+			}
+			resp, err := authClient.CheckAdmin(r.Context(), &authpb.CheckAdminRequest{UserId: userID})
+			if err != nil {
+				logger.Error("admin role check failed", zap.Error(err))
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+			if !resp.IsAdmin {
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
+		}))
+	}
+}
+
 // AuthMiddleware validates JWT tokens
 func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			var tokenString string
-			
+
 			// Try to extract token from Authorization header first
 			authHeader := r.Header.Get("Authorization")
 			if authHeader != "" {
@@ -39,12 +67,12 @@ func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
 					tokenString = parts[1]
 				}
 			}
-			
+
 			// If no token in header, try query parameter (for audio/video streaming)
 			if tokenString == "" {
 				tokenString = r.URL.Query().Get("token")
 			}
-			
+
 			if tokenString == "" {
 				http.Error(w, "Missing authorization token", http.StatusUnauthorized)
 				return

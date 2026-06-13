@@ -86,6 +86,10 @@ func (s *AuthService) Login(email, password string) (*domain.User, string, strin
 		return nil, "", "", fmt.Errorf("invalid credentials")
 	}
 
+	if user.BlockedAt != nil {
+		return nil, "", "", fmt.Errorf("account blocked")
+	}
+
 	// Generate tokens
 	accessToken, refreshToken, err := s.generateTokens(user.ID, user.Email)
 	if err != nil {
@@ -106,6 +110,31 @@ func (s *AuthService) Login(email, password string) (*domain.User, string, strin
 	}
 
 	return user, accessToken, refreshToken, nil
+}
+
+// CheckAdmin returns whether user has admin role.
+func (s *AuthService) CheckAdmin(userID string) (bool, error) {
+	return s.userRepo.CheckAdmin(userID)
+}
+
+// CheckBlocked returns whether user is blocked and its reason.
+func (s *AuthService) CheckBlocked(userID string) (bool, string, error) {
+	return s.userRepo.CheckBlocked(userID)
+}
+
+func (s *AuthService) GetUser(userID string) (*domain.User, error) {
+	return s.userRepo.GetByID(userID)
+}
+
+func (s *AuthService) ActivateTrial(userID string) (*domain.User, error) {
+	user, err := s.userRepo.GetByID(userID)
+	if err != nil {
+		return nil, err
+	}
+	if user.TrialUsed || user.IsPremiumTrialActive() {
+		return nil, fmt.Errorf("trial already used or active")
+	}
+	return s.userRepo.ActivateTrial(userID, time.Now())
 }
 
 // Logout logs out a user

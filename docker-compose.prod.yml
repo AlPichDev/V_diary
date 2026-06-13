@@ -1,0 +1,40 @@
+services:
+  auth-service:
+    build: null
+    image: beenpark/e_diary:auth-service-final-test-20260423-2313
+
+  diary-service:
+    build: null
+    image: beenpark/e_diary:diary-service-final-test-20260423-2313
+
+  storage-service:
+    build: null
+    image: beenpark/e_diary:storage-service-final-test-20260423-2313
+
+  search-service:
+    build: null
+    image: beenpark/e_diary:search-service-final-test-20260423-2313
+
+  notification-service:
+    build: null
+    image: beenpark/e_diary:notification-service-final-test-20260423-2313
+
+  api-gateway:
+    build: null
+    image: beenpark/e_diary:api-gateway-final-test-20260423-2313
+
+  transcription-service:
+    build: null
+    image: beenpark/e_diary:transcription-service-final-test-20260423-2313
+
+  nlp-service:
+    build: null
+    image: beenpark/e_diary:nlp-service-final-test-20260423-2313
+
+  frontend:
+    build: null
+    image: beenpark/e_diary:frontend-final-test-20260423-2313
+
+  nginx:
+    build: null
+    image: beenpark/e_diary:nginx-final-test-20260423-2313

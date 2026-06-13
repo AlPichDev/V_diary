@@ -12,10 +12,12 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/voice-diary/backend/api-gateway/handler"
 	"github.com/voice-diary/backend/internal/pkg/config"
+	"github.com/voice-diary/backend/internal/pkg/database"
 	"github.com/voice-diary/backend/internal/pkg/grpcutil"
 	"github.com/voice-diary/backend/internal/pkg/logger"
 	"github.com/voice-diary/backend/internal/pkg/middleware"
 	"go.uber.org/zap"
+	"google.golang.org/grpc"
 )
 
 func main() {
@@ -60,14 +62,27 @@ func main() {
 	}
 	defer grpcutil.CloseConnection(searchConn)
 
+	adminConn, err := grpcutil.NewClient(cfg.AdminServiceAddr)
+	if err != nil {
+		logger.Fatal("Failed to connect to admin-service", zap.Error(err))
+	}
+	defer grpcutil.CloseConnection(adminConn)
+
+	redisClient, err := database.ConnectRedis(cfg.GetRedisAddr())
+	if err != nil {
+		logger.Fatal("Failed to connect to Redis", zap.Error(err))
+	}
+	defer redisClient.Close()
+
 	// Initialize handlers
 	authHandler := handler.NewAuthHandler(authConn)
-	diaryHandler := handler.NewDiaryHandler(diaryConn, storageConn)
+	diaryHandler := handler.NewDiaryHandler(diaryConn, storageConn, authConn, redisClient.Client)
 	storageHandler := handler.NewStorageHandler(storageConn)
 	searchHandler := handler.NewSearchHandler(searchConn)
+	adminHandler := handler.NewAdminHandler(adminConn)
 
 	// Setup router
-	router := setupRouter(authHandler, diaryHandler, storageHandler, searchHandler, cfg.JWTSecret)
+	router := setupRouter(authHandler, diaryHandler, storageHandler, searchHandler, adminHandler, authConn, cfg.JWTSecret)
 
 	// Start HTTP server
 	httpServer := &http.Server{
@@ -106,6 +121,8 @@ func setupRouter(
 	diaryHandler *handler.DiaryHandler,
 	storageHandler *handler.StorageHandler,
 	searchHandler *handler.SearchHandler,
+	adminHandler *handler.AdminHandler,
+	authConn *grpc.ClientConn,
 	jwtSecret string,
 ) http.Handler {
 	router := mux.NewRouter()
@@ -131,6 +148,9 @@ func setupRouter(
 	api.HandleFunc("/entries", diaryHandler.CreateEntry).Methods("POST")
 	api.HandleFunc("/entries", diaryHandler.ListEntries).Methods("GET")
 	api.HandleFunc("/entries/upload", diaryHandler.UploadEntry).Methods("POST")
+	api.HandleFunc("/entries/reprocess-failed", diaryHandler.ReprocessFailedEntries).Methods("POST")
+	api.HandleFunc("/user/quota", diaryHandler.GetQuota).Methods("GET")
+	api.HandleFunc("/user/trial/activate", diaryHandler.ActivateTrial).Methods("POST")
 	api.HandleFunc("/entries/{id}", diaryHandler.GetEntry).Methods("GET")
 	api.HandleFunc("/entries/{id}", diaryHandler.UpdateEntry).Methods("PUT")
 	api.HandleFunc("/entries/{id}", diaryHandler.DeleteEntry).Methods("DELETE")
@@ -147,6 +167,24 @@ func setupRouter(
 	// Apply global middlewares
 	handler := middleware.LoggingMiddleware(router)
 	handler = middleware.SetupCORS().Handler(handler)
+
+	// Admin routes
+	adminAPI := api.PathPrefix("/admin").Subrouter()
+	adminAPI.Use(middleware.AdminAuthMiddleware(jwtSecret, authConn))
+	adminAPI.HandleFunc("/users", adminHandler.ListUsers).Methods("GET")
+	adminAPI.HandleFunc("/users/{id}", adminHandler.GetUser).Methods("GET")
+	adminAPI.HandleFunc("/users/{id}/block", adminHandler.BlockUser).Methods("POST")
+	adminAPI.HandleFunc("/users/{id}/unblock", adminHandler.UnblockUser).Methods("POST")
+	adminAPI.HandleFunc("/users/{id}", adminHandler.DeleteUser).Methods("DELETE")
+	adminAPI.HandleFunc("/entries", adminHandler.ListEntries).Methods("GET")
+	adminAPI.HandleFunc("/entries/{id}", adminHandler.GetEntry).Methods("GET")
+	adminAPI.HandleFunc("/entries/{id}/reprocess", adminHandler.ReprocessEntry).Methods("POST")
+	adminAPI.HandleFunc("/entries/{id}", adminHandler.DeleteEntry).Methods("DELETE")
+	adminAPI.HandleFunc("/stats/dashboard", adminHandler.GetDashboardStats).Methods("GET")
+	adminAPI.HandleFunc("/logs/errors", adminHandler.GetErrorLogs).Methods("GET")
+	adminAPI.HandleFunc("/logs/admin-actions", adminHandler.GetAdminLogs).Methods("GET")
+	adminAPI.HandleFunc("/settings", adminHandler.GetSettings).Methods("GET")
+	adminAPI.HandleFunc("/settings", adminHandler.UpdateSettings).Methods("PUT")
 
 	return handler
 }

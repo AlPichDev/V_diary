@@ -1,0 +1,265 @@
+syntax = "proto3";
+
+package admin;
+
+option go_package = "github.com/voice-diary/backend/internal/gen/admin";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+service AdminService {
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc BlockUser(BlockUserRequest) returns (ActionResponse);
+  rpc UnblockUser(UnblockUserRequest) returns (ActionResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (ActionResponse);
+
+  rpc ListEntries(ListEntriesRequest) returns (ListEntriesResponse);
+  rpc GetEntry(GetEntryRequest) returns (GetEntryResponse);
+  rpc ReprocessEntry(ReprocessEntryRequest) returns (ActionResponse);
+  rpc DeleteEntry(DeleteEntryRequest) returns (ActionResponse);
+
+  rpc GetDashboardStats(GetDashboardStatsRequest) returns (GetDashboardStatsResponse);
+
+  rpc GetErrorLogs(GetErrorLogsRequest) returns (GetErrorLogsResponse);
+  rpc GetAdminLogs(GetAdminLogsRequest) returns (GetAdminLogsResponse);
+
+  rpc GetSettings(GetSettingsRequest) returns (GetSettingsResponse);
+  rpc UpdateSettings(UpdateSettingsRequest) returns (ActionResponse);
+}
+
+message AdminContext {
+  string admin_user_id = 1;
+  string ip_address = 2;
+}
+
+message ActionResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message User {
+  string id = 1;
+  string email = 2;
+  string username = 3;
+  bool is_admin = 4;
+  bool is_blocked = 5;
+  string block_reason = 6;
+  google.protobuf.Timestamp blocked_at = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message Entry {
+  string id = 1;
+  string user_id = 2;
+  string title = 3;
+  string audio_file_id = 4;
+  int32 duration_seconds = 5;
+  string transcription = 6;
+  repeated Segment segments = 7;
+  string sentiment = 8;
+  repeated string emotions = 9;
+  repeated string keywords = 10;
+  string status = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message Segment {
+  int32 start_time_ms = 1;
+  int32 end_time_ms = 2;
+  string text = 3;
+}
+
+message UserWithEntries {
+  User user = 1;
+  repeated Entry entries = 2;
+}
+
+message ListUsersRequest {
+  AdminContext admin = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string search = 4;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+  int32 total = 2;
+}
+
+message GetUserRequest {
+  AdminContext admin = 1;
+  string user_id = 2;
+}
+
+message GetUserResponse {
+  UserWithEntries user = 1;
+}
+
+message BlockUserRequest {
+  AdminContext admin = 1;
+  string user_id = 2;
+  string reason = 3;
+}
+
+message UnblockUserRequest {
+  AdminContext admin = 1;
+  string user_id = 2;
+}
+
+message DeleteUserRequest {
+  AdminContext admin = 1;
+  string user_id = 2;
+}
+
+message EntryFilters {
+  string user_id = 1;
+  int64 date_from = 2;
+  int64 date_to = 3;
+  string emotion = 4;
+  string sentiment = 5;
+  string status = 6;
+}
+
+message ListEntriesRequest {
+  AdminContext admin = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  EntryFilters filters = 4;
+}
+
+message ListEntriesResponse {
+  repeated Entry entries = 1;
+  int32 total = 2;
+}
+
+message GetEntryRequest {
+  AdminContext admin = 1;
+  string entry_id = 2;
+}
+
+message GetEntryResponse {
+  Entry entry = 1;
+}
+
+message ReprocessEntryRequest {
+  AdminContext admin = 1;
+  string entry_id = 2;
+}
+
+message DeleteEntryRequest {
+  AdminContext admin = 1;
+  string entry_id = 2;
+}
+
+message GetDashboardStatsRequest {
+  AdminContext admin = 1;
+}
+
+message DayCount {
+  string day = 1;
+  int32 count = 2;
+}
+
+message NamedCount {
+  string name = 1;
+  int32 count = 2;
+}
+
+message TopUser {
+  string user_id = 1;
+  string username = 2;
+  int32 entries_count = 3;
+}
+
+message SentimentRatio {
+  int32 positive = 1;
+  int32 negative = 2;
+}
+
+message TranscriptionStatusStats {
+  int32 pending = 1;
+  int32 processing = 2;
+  int32 completed = 3;
+  int32 failed = 4;
+}
+
+message DashboardStats {
+  int32 total_users = 1;
+  int32 new_users_today = 2;
+  int32 new_users_week = 3;
+  int32 total_entries = 4;
+  int32 entries_today = 5;
+  int32 entries_week = 6;
+  double avg_audio_duration = 7;
+  repeated DayCount registrations_by_day = 8;
+  repeated DayCount entries_by_day = 9;
+  repeated NamedCount emotion_distribution = 10;
+  repeated NamedCount top_keywords = 11;
+  SentimentRatio sentiment_ratio = 12;
+  TranscriptionStatusStats transcription_status_stats = 13;
+  repeated TopUser top_users_by_entries = 14;
+  int32 queue_size = 15;
+  map<string, string> system_health = 16;
+}
+
+message GetDashboardStatsResponse {
+  DashboardStats stats = 1;
+}
+
+message ErrorLog {
+  string service = 1;
+  string message = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+message GetErrorLogsRequest {
+  AdminContext admin = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message GetErrorLogsResponse {
+  repeated ErrorLog logs = 1;
+}
+
+message AdminLog {
+  int64 id = 1;
+  string admin_user_id = 2;
+  string action = 3;
+  string target_type = 4;
+  string target_id = 5;
+  google.protobuf.Struct details = 6;
+  string ip_address = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message GetAdminLogsRequest {
+  AdminContext admin = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message GetAdminLogsResponse {
+  repeated AdminLog logs = 1;
+}
+
+message AppSetting {
+  string key = 1;
+  string value = 2;
+  string description = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message GetSettingsRequest {
+  AdminContext admin = 1;
+}
+
+message GetSettingsResponse {
+  repeated AppSetting settings = 1;
+}
+
+message UpdateSettingsRequest {
+  AdminContext admin = 1;
+  repeated AppSetting settings = 2;
+}

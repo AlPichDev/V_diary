@@ -36,6 +36,15 @@ type DiaryEntry struct {
 	UpdatedAt       time.Time
 }
 
+type EntryFilters struct {
+	UserID    string
+	DateFrom  int64
+	DateTo    int64
+	Emotion   string
+	Sentiment string
+	Status    string
+}
+
 // TranscriptionSegment represents a segment of transcription with timing
 type TranscriptionSegment struct {
 	StartTimeMs int32
@@ -50,6 +59,9 @@ type EntryRepository interface {
 	List(userID string, page, pageSize int, sortBy, sortOrder string) ([]*DiaryEntry, int, error)
 	Update(entry *DiaryEntry) error
 	Delete(id, userID string) error
+	DeleteByAdmin(id string) error
+	GetByIDAny(id string) (*DiaryEntry, error)
 	UpdateTranscription(id string, transcription string, segments []TranscriptionSegment, language string) error
 	UpdateAnalysis(id, sentiment, summary string, emotions, keywords []string) error
+	ListByFilters(filters EntryFilters, page, pageSize int) ([]*DiaryEntry, int, error)
 }

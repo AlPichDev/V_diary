@@ -8,7 +8,7 @@ import (
 
 func TestSetupRouter_HealthEndpoint(t *testing.T) {
 	// Arrange: поднимаем роутер и формируем GET-запрос к /health.
-	router := setupRouter(nil, nil, nil, nil, "test-secret")
+	router := setupRouter(nil, nil, nil, nil, nil, nil, "test-secret")
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	rr := httptest.NewRecorder()
 
@@ -27,7 +27,7 @@ func TestSetupRouter_HealthEndpoint(t *testing.T) {
 
 func TestSetupRouter_HealthMethodNotAllowed(t *testing.T) {
 	// Arrange: поднимаем роутер и формируем POST-запрос на /health.
-	router := setupRouter(nil, nil, nil, nil, "test-secret")
+	router := setupRouter(nil, nil, nil, nil, nil, nil, "test-secret")
 	req := httptest.NewRequest(http.MethodPost, "/health", nil)
 	rr := httptest.NewRecorder()
 
@@ -42,7 +42,7 @@ func TestSetupRouter_HealthMethodNotAllowed(t *testing.T) {
 
 func TestSetupRouter_ProtectedRouteRequiresToken(t *testing.T) {
 	// Arrange: поднимаем роутер и формируем запрос к защищённому /api роуту без токена.
-	router := setupRouter(nil, nil, nil, nil, "test-secret")
+	router := setupRouter(nil, nil, nil, nil, nil, nil, "test-secret")
 	req := httptest.NewRequest(http.MethodGet, "/api/search", nil)
 	rr := httptest.NewRecorder()
 

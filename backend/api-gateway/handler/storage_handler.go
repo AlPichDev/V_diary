@@ -121,7 +121,7 @@ func (h *StorageHandler) DownloadFile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Disposition", "inline; filename=\""+resp.Filename+"\"")
 	w.Header().Set("Content-Length", strconv.FormatInt(resp.FileSize, 10))
 	w.Header().Set("Accept-Ranges", "bytes")
-	
+
 	// Write file content
 	w.Write(resp.Content)
 }

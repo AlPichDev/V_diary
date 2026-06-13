@@ -1,0 +1,75 @@
+@startuml
+title Voice Diary - Пользовательский сценарий и внутренняя обработка
+
+top to bottom direction
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #4F46E5
+skinparam ArrowFontColor #1E293B
+skinparam ArrowThickness 1.5
+skinparam roundcorner 12
+skinparam packageStyle rectangle
+
+skinparam package {
+  BorderColor #CBD5E1
+  FontColor #0F172A
+  BackgroundColor #F1F5F9
+}
+
+skinparam rectangle {
+  BorderColor #94A3B8
+  FontColor #0F172A
+  BackgroundColor #FFFFFF
+}
+
+skinparam database {
+  BorderColor #94A3B8
+  FontColor #0F172A
+  BackgroundColor #FFFFFF
+}
+
+actor "Пользователь" as User
+
+package "1. Интерфейс" #EEF2FF {
+  rectangle "Web-приложение\n(запись и просмотр)" as UI
+  rectangle "Статусы: ожидание →\nтранскрибация → анализ → готово" as StatusUI
+}
+
+package "2. Backend" #E0F2FE {
+  rectangle "API Gateway\n(авторизация, квоты)" as Gateway
+  rectangle "Diary Service\n(записи и статусы)" as Diary
+}
+
+package "3. Обработка и данные" #EDE9FE {
+  rectangle "Storage + MinIO\n(аудиофайл)" as Storage
+  rectangle "RabbitMQ\n(очередь)" as MQ
+  rectangle "Transcription Service\n(распознавание речи)" as Transcribe
+  rectangle "NLP Service\n(эмоции и ключевые слова)" as NLP
+  database "PostgreSQL\n(результаты записи)" as DB
+}
+
+package "4. Выдача результата" #DCFCE7 {
+  rectangle "Готовая запись\n+ поиск и фильтры" as Result
+}
+
+User --> UI : Записывает голос
+UI --> Gateway : Отправка аудио
+Gateway --> Storage : Сохранение файла
+Gateway --> Diary : Создание записи
+Diary --> MQ : Запуск обработки
+MQ --> Transcribe : Шаг 1
+Transcribe --> NLP : Шаг 2
+NLP --> Diary : Результат анализа
+Diary --> DB : Сохранить итог
+Diary --> StatusUI : Обновить статус
+DB --> Result : Данные для просмотра
+Result --> User : Текст + аналитика
+
+note bottom of Gateway
+  Ключевая идея:
+  пользователь видит простой путь
+  "записал голос -> получил готовую заметку"
+end note
+
+@enduml

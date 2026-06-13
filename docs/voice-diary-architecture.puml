@@ -1,0 +1,133 @@
+@startuml
+title Voice Diary - Архитектура системы (микросервисы)
+
+skinparam backgroundColor #0B1020
+skinparam defaultFontName Arial
+skinparam defaultFontColor #E5E7EB
+skinparam shadowing false
+skinparam ArrowColor #94A3B8
+skinparam ArrowFontColor #CBD5E1
+skinparam ArrowThickness 1.2
+skinparam packageStyle rectangle
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+skinparam package {
+  BorderColor #475569
+  FontColor #F8FAFC
+  BackgroundColor #111827
+}
+
+skinparam rectangle {
+  BorderColor #64748B
+  FontColor #E2E8F0
+  BackgroundColor #0F172A
+}
+
+skinparam database {
+  BorderColor #64748B
+  FontColor #E2E8F0
+  BackgroundColor #111827
+}
+
+skinparam queue {
+  BorderColor #64748B
+  FontColor #E2E8F0
+  BackgroundColor #111827
+}
+
+legend right
+|= Цвет |= Смысл |
+|<#1E293B> Темно-синий | Прикладные сервисы |
+|<#1F2937> Графит | Данные и инфраструктура |
+|<#312E81> Индиго | Внешние точки входа |
+endlegend
+
+package "Клиентский слой" #312E81 {
+  rectangle "Веб-браузер\n(пользователь / админ)" as Browser
+}
+
+package "Пограничный слой" #1E293B {
+  rectangle "Nginx\nреверс-прокси" as Nginx
+  rectangle "Frontend\nNext.js" as Frontend
+  rectangle "API Gateway\nREST + JWT + квоты" as Gateway
+}
+
+package "Основные Go-микросервисы" #1E293B {
+  rectangle "Auth Service\nпользователи, сессии, тарифы,\nактивация trial" as Auth
+  rectangle "Diary Service\nзаписи, статусы,\nповторная обработка" as Diary
+  rectangle "Storage Service\nметаданные файлов + MinIO" as Storage
+  rectangle "Search Service\nиндексация + поиск" as Search
+  rectangle "Notification Service\nWebSocket push" as Notify
+  rectangle "Admin Service\nдашборд, модерация,\nнастройки, логи" as Admin
+}
+
+package "AI-сервисы обработки (Python)" #1E293B {
+  rectangle "Transcription Service\nFaster-Whisper + FFmpeg" as Transcribe
+  rectangle "NLP Service\nтональность, эмоции,\nключевые слова" as NLP
+}
+
+package "Данные и инфраструктура" #1F2937 {
+  database "PostgreSQL\nAuth DB" as PgAuth
+  database "PostgreSQL\nDiary DB" as PgDiary
+  database "PostgreSQL\nSearch DB" as PgSearch
+  rectangle "Redis\nQuota counters,\ncache, pub/sub" as Redis
+  queue "RabbitMQ\nAsync processing pipeline" as Rabbit
+  rectangle "MinIO\nAudio object storage" as Minio
+  rectangle "Elasticsearch\nFull-text index" as ES
+}
+
+' Пользовательский трафик
+Browser --> Nginx : HTTPS
+Nginx --> Frontend : /, /admin, /pricing
+Nginx --> Gateway : /api/*
+Nginx --> Notify : /ws
+Frontend --> Gateway : REST/JSON
+
+' Разводка запросов в gateway
+Gateway --> Auth : gRPC
+Gateway --> Diary : gRPC
+Gateway --> Storage : gRPC
+Gateway --> Search : gRPC
+Gateway --> Notify : gRPC
+Gateway --> Admin : gRPC (админ-маршруты)
+Gateway --> Redis : чтение квот\n+ fallback логика
+
+' Зависимости сервисов
+Auth --> PgAuth
+Auth --> Redis
+Diary --> PgDiary
+Diary --> Rabbit
+Diary --> Auth : CheckBlocked / user checks
+Diary --> Redis : Usage increment
+Storage --> Minio
+Search --> PgSearch
+Search --> ES
+Search --> Rabbit
+Notify --> Rabbit
+Notify --> Redis
+Admin --> PgAuth
+Admin --> Rabbit
+Admin --> Auth
+Admin --> Diary
+Admin --> Storage
+Admin --> Search
+
+' AI-пайплайн
+Rabbit --> Transcribe : transcription_queue
+Transcribe --> Minio : загрузка аудио
+Transcribe --> Diary : сохранение текста/статуса
+Transcribe --> Rabbit : publish for NLP
+Rabbit --> NLP : nlp_queue
+NLP --> Diary : сохранение аналитики\nстатус completed
+Diary --> Rabbit : события для notify/search
+
+note bottom of Rabbit
+  Центральная асинхронная шина:
+  - устойчивые ретраи
+  - развязка этапов обработки
+  - fan-out событий по подписчикам
+end note
+
+@enduml

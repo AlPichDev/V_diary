@@ -26,6 +26,10 @@ const (
 	DiaryService_DeleteEntry_FullMethodName         = "/diary.DiaryService/DeleteEntry"
 	DiaryService_UpdateTranscription_FullMethodName = "/diary.DiaryService/UpdateTranscription"
 	DiaryService_UpdateAnalysis_FullMethodName      = "/diary.DiaryService/UpdateAnalysis"
+	DiaryService_GetEntriesByUser_FullMethodName    = "/diary.DiaryService/GetEntriesByUser"
+	DiaryService_GetAllEntries_FullMethodName       = "/diary.DiaryService/GetAllEntries"
+	DiaryService_DeleteEntryByAdmin_FullMethodName  = "/diary.DiaryService/DeleteEntryByAdmin"
+	DiaryService_ReprocessEntry_FullMethodName      = "/diary.DiaryService/ReprocessEntry"
 )
 
 // DiaryServiceClient is the client API for DiaryService service.
@@ -41,6 +45,10 @@ type DiaryServiceClient interface {
 	DeleteEntry(ctx context.Context, in *DeleteEntryRequest, opts ...grpc.CallOption) (*DeleteEntryResponse, error)
 	UpdateTranscription(ctx context.Context, in *UpdateTranscriptionRequest, opts ...grpc.CallOption) (*UpdateTranscriptionResponse, error)
 	UpdateAnalysis(ctx context.Context, in *UpdateAnalysisRequest, opts ...grpc.CallOption) (*UpdateAnalysisResponse, error)
+	GetEntriesByUser(ctx context.Context, in *GetEntriesByUserRequest, opts ...grpc.CallOption) (*GetEntriesByUserResponse, error)
+	GetAllEntries(ctx context.Context, in *GetAllEntriesRequest, opts ...grpc.CallOption) (*GetAllEntriesResponse, error)
+	DeleteEntryByAdmin(ctx context.Context, in *DeleteEntryByAdminRequest, opts ...grpc.CallOption) (*DeleteEntryByAdminResponse, error)
+	ReprocessEntry(ctx context.Context, in *ReprocessEntryRequest, opts ...grpc.CallOption) (*ReprocessEntryResponse, error)
 }
 
 type diaryServiceClient struct {
@@ -121,6 +129,46 @@ func (c *diaryServiceClient) UpdateAnalysis(ctx context.Context, in *UpdateAnaly
 	return out, nil
 }
 
+func (c *diaryServiceClient) GetEntriesByUser(ctx context.Context, in *GetEntriesByUserRequest, opts ...grpc.CallOption) (*GetEntriesByUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetEntriesByUserResponse)
+	err := c.cc.Invoke(ctx, DiaryService_GetEntriesByUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *diaryServiceClient) GetAllEntries(ctx context.Context, in *GetAllEntriesRequest, opts ...grpc.CallOption) (*GetAllEntriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAllEntriesResponse)
+	err := c.cc.Invoke(ctx, DiaryService_GetAllEntries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *diaryServiceClient) DeleteEntryByAdmin(ctx context.Context, in *DeleteEntryByAdminRequest, opts ...grpc.CallOption) (*DeleteEntryByAdminResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteEntryByAdminResponse)
+	err := c.cc.Invoke(ctx, DiaryService_DeleteEntryByAdmin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *diaryServiceClient) ReprocessEntry(ctx context.Context, in *ReprocessEntryRequest, opts ...grpc.CallOption) (*ReprocessEntryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReprocessEntryResponse)
+	err := c.cc.Invoke(ctx, DiaryService_ReprocessEntry_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DiaryServiceServer is the server API for DiaryService service.
 // All implementations must embed UnimplementedDiaryServiceServer
 // for forward compatibility.
@@ -134,6 +182,10 @@ type DiaryServiceServer interface {
 	DeleteEntry(context.Context, *DeleteEntryRequest) (*DeleteEntryResponse, error)
 	UpdateTranscription(context.Context, *UpdateTranscriptionRequest) (*UpdateTranscriptionResponse, error)
 	UpdateAnalysis(context.Context, *UpdateAnalysisRequest) (*UpdateAnalysisResponse, error)
+	GetEntriesByUser(context.Context, *GetEntriesByUserRequest) (*GetEntriesByUserResponse, error)
+	GetAllEntries(context.Context, *GetAllEntriesRequest) (*GetAllEntriesResponse, error)
+	DeleteEntryByAdmin(context.Context, *DeleteEntryByAdminRequest) (*DeleteEntryByAdminResponse, error)
+	ReprocessEntry(context.Context, *ReprocessEntryRequest) (*ReprocessEntryResponse, error)
 	mustEmbedUnimplementedDiaryServiceServer()
 }
 
@@ -164,6 +216,18 @@ func (UnimplementedDiaryServiceServer) UpdateTranscription(context.Context, *Upd
 }
 func (UnimplementedDiaryServiceServer) UpdateAnalysis(context.Context, *UpdateAnalysisRequest) (*UpdateAnalysisResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateAnalysis not implemented")
+}
+func (UnimplementedDiaryServiceServer) GetEntriesByUser(context.Context, *GetEntriesByUserRequest) (*GetEntriesByUserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetEntriesByUser not implemented")
+}
+func (UnimplementedDiaryServiceServer) GetAllEntries(context.Context, *GetAllEntriesRequest) (*GetAllEntriesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAllEntries not implemented")
+}
+func (UnimplementedDiaryServiceServer) DeleteEntryByAdmin(context.Context, *DeleteEntryByAdminRequest) (*DeleteEntryByAdminResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteEntryByAdmin not implemented")
+}
+func (UnimplementedDiaryServiceServer) ReprocessEntry(context.Context, *ReprocessEntryRequest) (*ReprocessEntryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReprocessEntry not implemented")
 }
 func (UnimplementedDiaryServiceServer) mustEmbedUnimplementedDiaryServiceServer() {}
 func (UnimplementedDiaryServiceServer) testEmbeddedByValue()                      {}
@@ -312,6 +376,78 @@ func _DiaryService_UpdateAnalysis_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DiaryService_GetEntriesByUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetEntriesByUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DiaryServiceServer).GetEntriesByUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DiaryService_GetEntriesByUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DiaryServiceServer).GetEntriesByUser(ctx, req.(*GetEntriesByUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DiaryService_GetAllEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAllEntriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DiaryServiceServer).GetAllEntries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DiaryService_GetAllEntries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DiaryServiceServer).GetAllEntries(ctx, req.(*GetAllEntriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DiaryService_DeleteEntryByAdmin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteEntryByAdminRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DiaryServiceServer).DeleteEntryByAdmin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DiaryService_DeleteEntryByAdmin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DiaryServiceServer).DeleteEntryByAdmin(ctx, req.(*DeleteEntryByAdminRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DiaryService_ReprocessEntry_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReprocessEntryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DiaryServiceServer).ReprocessEntry(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DiaryService_ReprocessEntry_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DiaryServiceServer).ReprocessEntry(ctx, req.(*ReprocessEntryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // DiaryService_ServiceDesc is the grpc.ServiceDesc for DiaryService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -346,6 +482,22 @@ var DiaryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateAnalysis",
 			Handler:    _DiaryService_UpdateAnalysis_Handler,
+		},
+		{
+			MethodName: "GetEntriesByUser",
+			Handler:    _DiaryService_GetEntriesByUser_Handler,
+		},
+		{
+			MethodName: "GetAllEntries",
+			Handler:    _DiaryService_GetAllEntries_Handler,
+		},
+		{
+			MethodName: "DeleteEntryByAdmin",
+			Handler:    _DiaryService_DeleteEntryByAdmin_Handler,
+		},
+		{
+			MethodName: "ReprocessEntry",
+			Handler:    _DiaryService_ReprocessEntry_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

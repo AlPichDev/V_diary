@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"strings"
 
 	"github.com/voice-diary/backend/diary-service/domain"
 	"github.com/voice-diary/backend/diary-service/service"
@@ -115,6 +116,66 @@ func (h *diaryHandler) UpdateAnalysis(ctx context.Context, req *diarypb.UpdateAn
 	return &diarypb.UpdateAnalysisResponse{Success: true}, nil
 }
 
+func (h *diaryHandler) GetEntriesByUser(ctx context.Context, req *diarypb.GetEntriesByUserRequest) (*diarypb.GetEntriesByUserResponse, error) {
+	filters := mapFilters(req.Filters)
+	entries, total, err := h.diaryService.GetEntriesByUser(req.UserId, filters, int(req.Page), int(req.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	pbEntries := make([]*diarypb.DiaryEntry, len(entries))
+	for i, entry := range entries {
+		pbEntries[i] = convertToPB(entry)
+	}
+	return &diarypb.GetEntriesByUserResponse{
+		Entries: pbEntries,
+		Total:   int32(total),
+	}, nil
+}
+
+func (h *diaryHandler) GetAllEntries(ctx context.Context, req *diarypb.GetAllEntriesRequest) (*diarypb.GetAllEntriesResponse, error) {
+	filters := mapFilters(req.Filters)
+	entries, total, err := h.diaryService.GetAllEntries(filters, int(req.Page), int(req.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	pbEntries := make([]*diarypb.DiaryEntry, len(entries))
+	for i, entry := range entries {
+		pbEntries[i] = convertToPB(entry)
+	}
+	return &diarypb.GetAllEntriesResponse{
+		Entries: pbEntries,
+		Total:   int32(total),
+	}, nil
+}
+
+func (h *diaryHandler) DeleteEntryByAdmin(ctx context.Context, req *diarypb.DeleteEntryByAdminRequest) (*diarypb.DeleteEntryByAdminResponse, error) {
+	if err := h.diaryService.DeleteEntryByAdmin(req.EntryId, req.AdminUserId); err != nil {
+		return &diarypb.DeleteEntryByAdminResponse{Success: false}, err
+	}
+	return &diarypb.DeleteEntryByAdminResponse{Success: true}, nil
+}
+
+func (h *diaryHandler) ReprocessEntry(ctx context.Context, req *diarypb.ReprocessEntryRequest) (*diarypb.ReprocessEntryResponse, error) {
+	if err := h.diaryService.ReprocessEntry(req.EntryId); err != nil {
+		return &diarypb.ReprocessEntryResponse{Success: false}, err
+	}
+	return &diarypb.ReprocessEntryResponse{Success: true}, nil
+}
+
+func mapFilters(pb *diarypb.EntryFilters) domain.EntryFilters {
+	if pb == nil {
+		return domain.EntryFilters{}
+	}
+	return domain.EntryFilters{
+		UserID:    pb.UserId,
+		DateFrom:  pb.DateFrom,
+		DateTo:    pb.DateTo,
+		Emotion:   pb.Emotion,
+		Sentiment: pb.Sentiment,
+		Status:    strings.ToLower(pb.Status),
+	}
+}
+
 // Helper function to convert domain entry to protobuf
 func convertToPB(entry *domain.DiaryEntry) *diarypb.DiaryEntry {
 	segments := make([]*diarypb.TranscriptionSegment, len(entry.Segments))
@@ -140,8 +201,27 @@ func convertToPB(entry *domain.DiaryEntry) *diarypb.DiaryEntry {
 		Keywords:        entry.Keywords,
 		Tags:            entry.Tags,
 		Summary:         entry.Summary,
-		Status:          diarypb.ProcessingStatus(entry.Status),
+		Status:          mapDomainStatusToPB(entry.Status),
 		CreatedAt:       timestamppb.New(entry.CreatedAt),
 		UpdatedAt:       timestamppb.New(entry.UpdatedAt),
+	}
+}
+
+func mapDomainStatusToPB(status domain.ProcessingStatus) diarypb.ProcessingStatus {
+	switch status {
+	case domain.StatusUploaded:
+		return diarypb.ProcessingStatus_UPLOADED
+	case domain.StatusTranscribing:
+		return diarypb.ProcessingStatus_TRANSCRIBING
+	case domain.StatusTranscribed:
+		return diarypb.ProcessingStatus_TRANSCRIBED
+	case domain.StatusAnalyzing:
+		return diarypb.ProcessingStatus_ANALYZING
+	case domain.StatusCompleted:
+		return diarypb.ProcessingStatus_COMPLETED
+	case domain.StatusFailed:
+		return diarypb.ProcessingStatus_FAILED
+	default:
+		return diarypb.ProcessingStatus_PROCESSING_STATUS_UNKNOWN
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -13,6 +14,47 @@ import (
 
 type entryRepository struct {
 	db *sql.DB
+}
+
+func buildFiltersClause(filters domain.EntryFilters, args *[]interface{}) string {
+	clauses := make([]string, 0)
+	next := func(v interface{}) string {
+		*args = append(*args, v)
+		return fmt.Sprintf("$%d", len(*args))
+	}
+
+	if filters.UserID != "" {
+		clauses = append(clauses, "user_id = "+next(filters.UserID))
+	}
+	if filters.DateFrom > 0 {
+		clauses = append(clauses, "EXTRACT(EPOCH FROM created_at) >= "+next(filters.DateFrom))
+	}
+	if filters.DateTo > 0 {
+		clauses = append(clauses, "EXTRACT(EPOCH FROM created_at) <= "+next(filters.DateTo))
+	}
+	if filters.Emotion != "" {
+		clauses = append(clauses, next(filters.Emotion)+" = ANY(emotions)")
+	}
+	if filters.Sentiment != "" {
+		clauses = append(clauses, "sentiment = "+next(filters.Sentiment))
+	}
+	if filters.Status != "" {
+		switch strings.ToLower(filters.Status) {
+		case "pending":
+			clauses = append(clauses, "status = 0")
+		case "processing":
+			clauses = append(clauses, "(status = 1 OR status = 3)")
+		case "completed":
+			clauses = append(clauses, "status = 4")
+		case "failed":
+			clauses = append(clauses, "status = 5")
+		}
+	}
+
+	if len(clauses) == 0 {
+		return "1=1"
+	}
+	return strings.Join(clauses, " AND ")
 }
 
 // NewEntryRepository creates a new entry repository
@@ -172,7 +214,7 @@ func (r *entryRepository) Update(entry *domain.DiaryEntry) error {
 		WHERE id = $12 AND user_id = $13
 	`
 
-	_, err = r.db.Exec(query, 
+	_, err = r.db.Exec(query,
 		entry.Title, entry.Transcription, segmentsJSON, entry.Language,
 		entry.Sentiment, pq.Array(entry.Emotions), pq.Array(entry.Keywords), pq.Array(entry.Tags),
 		entry.Summary, entry.Status, entry.UpdatedAt, entry.ID, entry.UserID)
@@ -201,6 +243,108 @@ func (r *entryRepository) Delete(id, userID string) error {
 	}
 
 	return nil
+}
+
+func (r *entryRepository) DeleteByAdmin(id string) error {
+	query := `DELETE FROM diary_entries WHERE id = $1`
+	result, err := r.db.Exec(query, id)
+	if err != nil {
+		return fmt.Errorf("failed to delete entry by admin: %w", err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("failed to read affected rows: %w", err)
+	}
+	if affected == 0 {
+		return fmt.Errorf("entry not found")
+	}
+	return nil
+}
+
+func (r *entryRepository) GetByIDAny(id string) (*domain.DiaryEntry, error) {
+	query := `
+		SELECT id, user_id, title, audio_file_id, duration_seconds,
+			transcription, segments, language, sentiment, emotions,
+			keywords, tags, summary, status, created_at, updated_at
+		FROM diary_entries
+		WHERE id = $1
+	`
+	entry := &domain.DiaryEntry{}
+	var segmentsJSON []byte
+	err := r.db.QueryRow(query, id).Scan(
+		&entry.ID, &entry.UserID, &entry.Title, &entry.AudioFileID, &entry.DurationSeconds,
+		&entry.Transcription, &segmentsJSON, &entry.Language, &entry.Sentiment,
+		pq.Array(&entry.Emotions), pq.Array(&entry.Keywords), pq.Array(&entry.Tags),
+		&entry.Summary, &entry.Status, &entry.CreatedAt, &entry.UpdatedAt,
+	)
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf("entry not found")
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to get entry: %w", err)
+	}
+	if len(segmentsJSON) > 0 {
+		if err := json.Unmarshal(segmentsJSON, &entry.Segments); err != nil {
+			return nil, fmt.Errorf("failed to unmarshal segments: %w", err)
+		}
+	}
+	return entry, nil
+}
+
+func (r *entryRepository) ListByFilters(filters domain.EntryFilters, page, pageSize int) ([]*domain.DiaryEntry, int, error) {
+	if page < 1 {
+		page = 1
+	}
+	if pageSize < 1 {
+		pageSize = 20
+	}
+	offset := (page - 1) * pageSize
+
+	args := make([]interface{}, 0, 8)
+	where := buildFiltersClause(filters, &args)
+
+	countQuery := "SELECT COUNT(*) FROM diary_entries WHERE " + where
+	var total int
+	if err := r.db.QueryRow(countQuery, args...).Scan(&total); err != nil {
+		return nil, 0, fmt.Errorf("failed to count entries by filters: %w", err)
+	}
+
+	args = append(args, pageSize, offset)
+	query := `
+		SELECT id, user_id, title, audio_file_id, duration_seconds,
+			transcription, segments, language, sentiment, emotions,
+			keywords, tags, summary, status, created_at, updated_at
+		FROM diary_entries
+		WHERE ` + where + `
+		ORDER BY created_at DESC
+		LIMIT $` + fmt.Sprintf("%d", len(args)-1) + ` OFFSET $` + fmt.Sprintf("%d", len(args))
+
+	rows, err := r.db.Query(query, args...)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to query entries by filters: %w", err)
+	}
+	defer rows.Close()
+
+	entries := make([]*domain.DiaryEntry, 0, pageSize)
+	for rows.Next() {
+		entry := &domain.DiaryEntry{}
+		var segmentsJSON []byte
+		if err := rows.Scan(
+			&entry.ID, &entry.UserID, &entry.Title, &entry.AudioFileID, &entry.DurationSeconds,
+			&entry.Transcription, &segmentsJSON, &entry.Language, &entry.Sentiment,
+			pq.Array(&entry.Emotions), pq.Array(&entry.Keywords), pq.Array(&entry.Tags),
+			&entry.Summary, &entry.Status, &entry.CreatedAt, &entry.UpdatedAt,
+		); err != nil {
+			return nil, 0, fmt.Errorf("failed to scan filtered entry: %w", err)
+		}
+		if len(segmentsJSON) > 0 {
+			if err := json.Unmarshal(segmentsJSON, &entry.Segments); err != nil {
+				return nil, 0, fmt.Errorf("failed to unmarshal segments: %w", err)
+			}
+		}
+		entries = append(entries, entry)
+	}
+	return entries, total, nil
 }
 
 func (r *entryRepository) UpdateTranscription(id string, transcription string, segments []domain.TranscriptionSegment, language string) error {

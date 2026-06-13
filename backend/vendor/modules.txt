@@ -99,6 +99,9 @@ github.com/rs/xid
 github.com/sirupsen/logrus
 # github.com/stretchr/testify v1.8.3
 ## explicit; go 1.20
+# github.com/voice-diary/backend/internal/gen/admin v0.0.0-00010101000000-000000000000 => ./internal/gen/admin
+## explicit; go 1.22
+github.com/voice-diary/backend/internal/gen/admin
 # github.com/voice-diary/backend/internal/gen/auth v0.0.0-00010101000000-000000000000 => ./internal/gen/auth
 ## explicit; go 1.22
 github.com/voice-diary/backend/internal/gen/auth
@@ -252,11 +255,13 @@ google.golang.org/protobuf/runtime/protoiface
 google.golang.org/protobuf/runtime/protoimpl
 google.golang.org/protobuf/types/known/anypb
 google.golang.org/protobuf/types/known/durationpb
+google.golang.org/protobuf/types/known/structpb
 google.golang.org/protobuf/types/known/timestamppb
 # gopkg.in/ini.v1 v1.67.0
 ## explicit
 gopkg.in/ini.v1
 # github.com/voice-diary/backend/internal/gen/auth => ./internal/gen/auth
+# github.com/voice-diary/backend/internal/gen/admin => ./internal/gen/admin
 # github.com/voice-diary/backend/internal/gen/diary => ./internal/gen/diary
 # github.com/voice-diary/backend/internal/gen/storage => ./internal/gen/storage
 # github.com/voice-diary/backend/internal/gen/search => ./internal/gen/search

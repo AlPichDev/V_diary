@@ -14,6 +14,7 @@ import (
 	"github.com/voice-diary/backend/diary-service/migrations"
 	"github.com/voice-diary/backend/diary-service/repository/postgres"
 	"github.com/voice-diary/backend/diary-service/service"
+	authpb "github.com/voice-diary/backend/internal/gen/auth"
 	diarypb "github.com/voice-diary/backend/internal/gen/diary"
 	"github.com/voice-diary/backend/internal/pkg/config"
 	"github.com/voice-diary/backend/internal/pkg/database"
@@ -60,11 +61,31 @@ func main() {
 	}
 	defer mq.Close()
 
+	redisClient, err := database.ConnectRedis(cfg.GetRedisAddr())
+	if err != nil {
+		logger.Fatal("Failed to connect to Redis", zap.Error(err))
+	}
+	defer redisClient.Close()
+
 	// Initialize repositories
 	entryRepo := postgres.NewEntryRepository(db.DB)
 
+	authConn, err := grpcutil.NewClient(cfg.AuthServiceAddr)
+	if err != nil {
+		logger.Fatal("Failed to connect to auth-service", zap.Error(err))
+	}
+	defer grpcutil.CloseConnection(authConn)
+	authClient := authpb.NewAuthServiceClient(authConn)
+
 	// Initialize service
-	diaryService := service.NewDiaryService(entryRepo, mq)
+	diaryService := service.NewDiaryService(entryRepo, mq, redisClient.Client, authClient)
+
+	// Requeue failed entries from previous runs.
+	go func() {
+		if err := diaryService.RecoverFailedEntries(100); err != nil {
+			logger.Error("Failed to recover failed entries", zap.Error(err))
+		}
+	}()
 
 	// Start consuming transcription results
 	go func() {
@@ -95,7 +116,7 @@ func main() {
 	}()
 
 	// Start HTTP health check server
-	httpServer := setupHTTPServer(cfg.HTTPPort, db, mq)
+	httpServer := setupHTTPServer(cfg.HTTPPort, db, mq, redisClient)
 	go func() {
 		logger.Info("Starting HTTP server", zap.String("port", cfg.HTTPPort))
 		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -122,7 +143,7 @@ func main() {
 	logger.Info("Servers stopped")
 }
 
-func setupHTTPServer(port string, db *database.PostgresDB, mq *rabbitmq.Client) *http.Server {
+func setupHTTPServer(port string, db *database.PostgresDB, mq *rabbitmq.Client, redisClient *database.RedisClient) *http.Server {
 	router := mux.NewRouter()
 
 	// Health check endpoint
@@ -138,6 +159,11 @@ func setupHTTPServer(port string, db *database.PostgresDB, mq *rabbitmq.Client) 
 		if err := mq.HealthCheck(); err != nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			w.Write([]byte(`{"status":"unhealthy","error":"rabbitmq connection failed"}`))
+			return
+		}
+		if err := redisClient.HealthCheck(); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			w.Write([]byte(`{"status":"unhealthy","error":"redis connection failed"}`))
 			return
 		}
 

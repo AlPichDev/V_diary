@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import styles from './AudioRecorder.module.scss'
+import { getQuota, type Quota } from '@/lib/api/billing'
+import { QuotaExceededError, uploadEntry } from '@/lib/api/entries'
 
 interface AudioRecorderProps {
   onComplete: () => void
@@ -12,17 +14,35 @@ export default function AudioRecorder({ onComplete, onCancel }: AudioRecorderPro
   const [isRecording, setIsRecording] = useState(false)
   const [recordingTime, setRecordingTime] = useState(0)
   const [isUploading, setIsUploading] = useState(false)
+  const [quota, setQuota] = useState<Quota | null>(null)
+  const [limitMessage, setLimitMessage] = useState<string | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const isAutoStoppingRef = useRef(false)
+
+  const loadQuota = async () => {
+    const q = await getQuota()
+    setQuota(q)
+    return q
+  }
 
   const startRecording = async () => {
     try {
+      const currentQuota = await loadQuota()
+      if (currentQuota.remaining_entries <= 0) {
+        setLimitMessage('Вы исчерпали лимит записей на сегодня. Активируйте пробный период на 7 дней.')
+        return
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mediaRecorder = new MediaRecorder(stream)
-      
+
       mediaRecorderRef.current = mediaRecorder
       chunksRef.current = []
+      setRecordingTime(0)
+      setLimitMessage(null)
+      isAutoStoppingRef.current = false
 
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
@@ -35,9 +55,17 @@ export default function AudioRecorder({ onComplete, onCancel }: AudioRecorderPro
 
       // Start timer
       timerRef.current = setInterval(() => {
-        setRecordingTime((prev) => prev + 1)
+        setRecordingTime((prev) => {
+          const next = prev + 1
+          const maxDuration = currentQuota.max_duration_per_entry_seconds || 180
+          if (next >= maxDuration && !isAutoStoppingRef.current) {
+            isAutoStoppingRef.current = true
+            setLimitMessage('Достигнут лимит длительности записи для вашего тарифа.')
+            stopRecording()
+          }
+          return next
+        })
       }, 1000)
-
     } catch (error) {
       console.error('Failed to start recording:', error)
       alert('Не удалось получить доступ к микрофону')
@@ -47,6 +75,7 @@ export default function AudioRecorder({ onComplete, onCancel }: AudioRecorderPro
   const stopRecording = () => {
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop()
+      mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop())
       setIsRecording(false)
 
       if (timerRef.current) {
@@ -69,27 +98,26 @@ export default function AudioRecorder({ onComplete, onCancel }: AudioRecorderPro
       formData.append('title', `Запись от ${new Date().toLocaleString('ru-RU')}`)
       formData.append('duration_seconds', recordingTime.toString())
 
-      const token = localStorage.getItem('accessToken')
-      const response = await fetch('/api/entries/upload', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        body: formData
-      })
-
-      if (response.ok) {
-        onComplete()
+      await uploadEntry(formData)
+      onComplete()
+    } catch (error) {
+      console.error('Upload failed:', error)
+      if (error instanceof QuotaExceededError) {
+        setQuota(error.quota || null)
+        setLimitMessage(error.message)
       } else {
         alert('Ошибка при загрузке записи')
       }
-    } catch (error) {
-      console.error('Upload failed:', error)
-      alert('Ошибка при загрузке записи')
     } finally {
       setIsUploading(false)
     }
   }
+
+  useEffect(() => {
+    loadQuota().catch((error) => {
+      console.error('Failed to load quota on mount:', error)
+    })
+  }, [])
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
@@ -138,6 +166,20 @@ export default function AudioRecorder({ onComplete, onCancel }: AudioRecorderPro
             </div>
           )}
         </div>
+
+        {limitMessage && (
+          <div className={styles.limitModal}>
+            <p>{limitMessage}</p>
+            {quota && quota.tier !== 'premium' && !quota.is_trial_active ? (
+              <a href="/pricing" className={styles.pricingLink}>
+                Активировать пробный период
+              </a>
+            ) : null}
+            <button className={styles.modalClose} onClick={() => setLimitMessage(null)}>
+              Закрыть
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

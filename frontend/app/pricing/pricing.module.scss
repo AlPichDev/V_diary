@@ -1,0 +1,227 @@
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding: 2.5rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.hero {
+  max-width: 920px;
+  margin: 0 auto 1.5rem;
+}
+
+.kicker {
+  color: var(--color-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.title {
+  margin-top: 0.5rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin-top: 0.8rem;
+  color: var(--color-text-secondary);
+  max-width: 720px;
+  line-height: 1.6;
+}
+
+.backLink {
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.16);
+  color: #e8e0ff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    background: rgba(139, 92, 246, 0.28);
+    border-color: rgba(139, 92, 246, 0.65);
+  }
+}
+
+.currentPlan {
+  max-width: 920px;
+  margin: 0 auto 1.25rem;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(139, 92, 246, 0.04));
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 14px;
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.currentLabel {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.currentTier {
+  margin-top: 0.25rem;
+  font-size: 1.4rem;
+}
+
+.currentStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.statChip {
+  min-width: 150px;
+  background: rgba(10, 8, 24, 0.7);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  span {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+
+  strong {
+    font-size: 1rem;
+  }
+}
+
+.cards {
+  max-width: 920px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.9rem;
+}
+
+.card {
+  background: linear-gradient(180deg, #0f0d20, #0b0a17);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139, 92, 246, 0.5);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.basic {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.premium {
+  border-color: rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2) inset;
+}
+
+.unlimited {
+  border-color: rgba(99, 102, 241, 0.45);
+}
+
+.badge {
+  align-self: flex-start;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-border);
+}
+
+.badgePremium {
+  background: rgba(139, 92, 246, 0.23);
+  border-color: rgba(139, 92, 246, 0.5);
+  color: #d5c8ff;
+}
+
+.price {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--color-text-secondary);
+
+  li::before {
+    content: '•';
+    color: var(--color-accent);
+    margin-right: 0.45rem;
+  }
+}
+
+.button {
+  margin-top: auto;
+  background: var(--color-primary);
+  border: none;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--color-primary-hover);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+.note {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  margin-top: auto;
+}
+
+.message {
+  max-width: 920px;
+  margin: 1rem auto 0;
+  background: rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .currentPlan {
+    padding: 0.85rem;
+  }
+
+  .statChip {
+    min-width: 130px;
+    flex: 1;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

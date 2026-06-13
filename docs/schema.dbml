@@ -1,0 +1,72 @@
+// Voice Diary — DBML для https://dbdiagram.io или промпта в нейросеть
+// «Построй ER-диаграмму по этому DBML»
+
+Project auth_db {
+  database_type: 'PostgreSQL'
+  Note: 'auth-service'
+}
+
+Table auth_db.users {
+  id varchar(255) [pk, note: 'UUID']
+  email varchar(255) [unique, not null]
+  password_hash varchar(255) [not null, note: 'bcrypt']
+  username varchar(255) [not null]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    email [name: 'idx_users_email']
+  }
+}
+
+Project diary_db {
+  database_type: 'PostgreSQL'
+  Note: 'diary-service'
+}
+
+Table diary_db.diary_entries {
+  id varchar(255) [pk, note: 'UUID']
+  user_id varchar(255) [not null, note: '→ users.id']
+  title varchar(500) [not null]
+  audio_file_id varchar(255) [not null, note: 'MinIO path: user_id/file_id']
+  duration_seconds int [not null]
+  transcription text
+  segments jsonb [note: 'TranscriptionSegment[]']
+  language varchar(50)
+  sentiment varchar(50)
+  emotions text[]
+  keywords text[]
+  tags text[]
+  summary text
+  status int [not null, default: 0, note: '0..5 processing enum']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    user_id [name: 'idx_entries_user_id']
+    created_at [name: 'idx_entries_created_at']
+    status [name: 'idx_entries_status']
+  }
+}
+
+Project search_db {
+  database_type: 'PostgreSQL'
+  Note: 'search-service — метаданные ES (план; в коде не реализовано)'
+}
+
+Table search_db.search_index_meta {
+  entry_id varchar(255) [pk, note: 'diary_entries.id, ES _id']
+  user_id varchar(255) [not null, note: '→ users.id']
+  indexed_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  version int [not null, default: 1, note: 'версия при reindex']
+
+  indexes {
+    user_id [name: 'idx_search_index_meta_user_id']
+    indexed_at [name: 'idx_search_index_meta_indexed_at']
+  }
+}
+
+// Логические связи между микросервисными БД (FK в коде не создаётся)
+Ref: diary_db.diary_entries.user_id > auth_db.users.id
+Ref: search_db.search_index_meta.entry_id - diary_db.diary_entries.id
+Ref: search_db.search_index_meta.user_id > auth_db.users.id

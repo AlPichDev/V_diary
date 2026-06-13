@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"net/http"
 	"os"
@@ -11,6 +13,7 @@ import (
 
 	"github.com/gorilla/mux"
 	grpcHandler "github.com/voice-diary/backend/auth-service/delivery/grpc"
+	"github.com/voice-diary/backend/auth-service/domain"
 	"github.com/voice-diary/backend/auth-service/migrations"
 	"github.com/voice-diary/backend/auth-service/repository/postgres"
 	"github.com/voice-diary/backend/auth-service/repository/redis"
@@ -22,6 +25,7 @@ import (
 	"github.com/voice-diary/backend/internal/pkg/logger"
 	"github.com/voice-diary/backend/internal/pkg/middleware"
 	"go.uber.org/zap"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func main() {
@@ -63,6 +67,9 @@ func main() {
 	// Initialize repositories
 	userRepo := postgres.NewUserRepository(db.DB)
 	sessionRepo := redis.NewSessionRepository(redisClient.Client)
+
+	// Seed initial admin credentials (printed once at startup).
+	seedInitialAdmin(userRepo)
 
 	// Initialize service
 	authService := service.NewAuthService(userRepo, sessionRepo, cfg.JWTSecret)
@@ -107,6 +114,51 @@ func main() {
 	}
 
 	logger.Info("Servers stopped")
+}
+
+func seedInitialAdmin(userRepo domain.UserRepository) {
+	const adminEmail = "admin@voicediary.com"
+
+	existing, err := userRepo.GetByEmail(adminEmail)
+	if err == nil && existing != nil {
+		if !existing.IsAdmin {
+			existing.IsAdmin = true
+			if updateErr := userRepo.Update(existing); updateErr != nil {
+				logger.Error("Failed to upgrade existing admin user", zap.Error(updateErr))
+				return
+			}
+		}
+		logger.Info("Initial admin already exists", zap.String("email", adminEmail))
+		return
+	}
+
+	raw := make([]byte, 18)
+	if _, err := rand.Read(raw); err != nil {
+		logger.Error("Failed to generate admin seed password", zap.Error(err))
+		return
+	}
+	password := base64.RawURLEncoding.EncodeToString(raw)
+
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		logger.Error("Failed to hash admin seed password", zap.Error(err))
+		return
+	}
+	user := &domain.User{
+		Email:        adminEmail,
+		Username:     "System Admin",
+		PasswordHash: string(passwordHash),
+		IsAdmin:      true,
+	}
+	err = userRepo.Create(user)
+	if err != nil {
+		logger.Error("Failed to seed initial admin", zap.Error(err))
+		return
+	}
+	logger.Warn("Initial admin seeded",
+		zap.String("email", adminEmail),
+		zap.String("password", password),
+	)
 }
 
 func setupHTTPServer(port string, db *database.PostgresDB, redisClient *database.RedisClient) *http.Server {

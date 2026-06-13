@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/voice-diary/backend/auth-service/domain"
 	"golang.org/x/crypto/bcrypt"
@@ -15,11 +16,16 @@ type mockUserRepo struct {
 	updateFn     func(user *domain.User) error
 }
 
-func (m *mockUserRepo) Create(user *domain.User) error                      { return m.createFn(user) }
-func (m *mockUserRepo) GetByID(id string) (*domain.User, error)             { return m.getByIDFn(id) }
-func (m *mockUserRepo) GetByEmail(email string) (*domain.User, error)       { return m.getByEmailFn(email) }
-func (m *mockUserRepo) Update(user *domain.User) error                      { return m.updateFn(user) }
-func (m *mockUserRepo) Delete(id string) error                              { return nil }
+func (m *mockUserRepo) Create(user *domain.User) error                { return m.createFn(user) }
+func (m *mockUserRepo) GetByID(id string) (*domain.User, error)       { return m.getByIDFn(id) }
+func (m *mockUserRepo) GetByEmail(email string) (*domain.User, error) { return m.getByEmailFn(email) }
+func (m *mockUserRepo) Update(user *domain.User) error                { return m.updateFn(user) }
+func (m *mockUserRepo) Delete(id string) error                        { return nil }
+func (m *mockUserRepo) CheckAdmin(id string) (bool, error)            { return false, nil }
+func (m *mockUserRepo) CheckBlocked(id string) (bool, string, error)  { return false, "", nil }
+func (m *mockUserRepo) ActivateTrial(id string, now time.Time) (*domain.User, error) {
+	return nil, errors.New("not implemented")
+}
 
 type mockSessionRepo struct {
 	createFn           func(session *domain.Session) error
@@ -55,7 +61,7 @@ func TestRegisterSuccess(t *testing.T) {
 		updateFn:  func(user *domain.User) error { return nil },
 	}
 	sessionRepo := &mockSessionRepo{
-		createFn: func(session *domain.Session) error { return nil },
+		createFn:           func(session *domain.Session) error { return nil },
 		getByAccessTokenFn: func(token string) (*domain.Session, error) { return nil, nil },
 		getByRefreshFn:     func(token string) (*domain.Session, error) { return nil, nil },
 		deleteFn:           func(accessToken string) error { return nil },
@@ -89,7 +95,7 @@ func TestRegisterExistingUserFails(t *testing.T) {
 		updateFn:     func(user *domain.User) error { return nil },
 	}
 	sessionRepo := &mockSessionRepo{
-		createFn: func(session *domain.Session) error { return nil },
+		createFn:           func(session *domain.Session) error { return nil },
 		getByAccessTokenFn: func(token string) (*domain.Session, error) { return nil, nil },
 		getByRefreshFn:     func(token string) (*domain.Session, error) { return nil, nil },
 		deleteFn:           func(accessToken string) error { return nil },
@@ -117,7 +123,7 @@ func TestLoginSuccess(t *testing.T) {
 		updateFn:  func(user *domain.User) error { return nil },
 	}
 	sessionRepo := &mockSessionRepo{
-		createFn: func(session *domain.Session) error { return nil },
+		createFn:           func(session *domain.Session) error { return nil },
 		getByAccessTokenFn: func(token string) (*domain.Session, error) { return nil, nil },
 		getByRefreshFn:     func(token string) (*domain.Session, error) { return nil, nil },
 		deleteFn:           func(accessToken string) error { return nil },
@@ -148,7 +154,7 @@ func TestLoginInvalidPasswordFails(t *testing.T) {
 		updateFn:  func(user *domain.User) error { return nil },
 	}
 	sessionRepo := &mockSessionRepo{
-		createFn: func(session *domain.Session) error { return nil },
+		createFn:           func(session *domain.Session) error { return nil },
 		getByAccessTokenFn: func(token string) (*domain.Session, error) { return nil, nil },
 		getByRefreshFn:     func(token string) (*domain.Session, error) { return nil, nil },
 		deleteFn:           func(accessToken string) error { return nil },

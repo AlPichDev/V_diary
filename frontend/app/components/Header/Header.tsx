@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './Header.module.scss'
+import { getQuota, type Quota } from '@/lib/api/billing'
 
 const EMOTION_FILTERS = [
   { label: '😊 Радость', value: 'радость' },
@@ -39,6 +40,8 @@ export default function Header({
 }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [quota, setQuota] = useState<Quota | null>(null)
+  const [quotaOpen, setQuotaOpen] = useState(false)
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
@@ -53,6 +56,41 @@ export default function Header({
   }
 
   const hasActiveFilters = activeEmotions.length > 0 || activeSentiment !== null
+
+  useEffect(() => {
+    let mounted = true
+    const loadQuota = async () => {
+      try {
+        const q = await getQuota()
+        if (mounted) {
+          setQuota(q)
+        }
+      } catch (error) {
+        console.error('Failed to load quota:', error)
+      }
+    }
+    loadQuota()
+    const timer = window.setInterval(loadQuota, 30000)
+    return () => {
+      mounted = false
+      window.clearInterval(timer)
+    }
+  }, [])
+
+  const quotaIcon = quota?.tier === 'unlimited' ? '💎' : quota?.tier === 'premium' ? '⭐' : '🎙️'
+  const tierLabel =
+    quota?.tier === 'unlimited' ? 'Безлимит' : quota?.tier === 'premium' ? 'Премиум' : 'Базовый'
+  const entriesPercent = quota
+    ? Math.min(100, Math.round((quota.used_entries_today / Math.max(1, quota.max_entries_per_day)) * 100))
+    : 0
+  const durationPercent = quota
+    ? Math.min(
+        100,
+        Math.round(
+          (quota.used_duration_today_seconds / Math.max(1, quota.max_duration_per_day_seconds)) * 100
+        )
+      )
+    : 0
 
   return (
     <header className={styles.header}>
@@ -78,9 +116,17 @@ export default function Header({
           </button>
         </div>
 
-        <button onClick={handleLogout} className={styles.logoutButton}>
-          Выйти
-        </button>
+        <div className={styles.rightControls}>
+          <button className={styles.quotaBadge} onClick={() => setQuotaOpen(true)}>
+            <span>{quotaIcon}</span>
+            <span>
+              {quota ? `Осталось ${quota.remaining_entries} записей сегодня` : 'Загрузка тарифа...'}
+            </span>
+          </button>
+          <button onClick={handleLogout} className={styles.logoutButton}>
+            Выйти
+          </button>
+        </div>
       </div>
 
       {filtersOpen && (
@@ -115,6 +161,60 @@ export default function Header({
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {quotaOpen && quota && (
+        <div className={styles.modalBackdrop} onClick={() => setQuotaOpen(false)}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHead}>
+              <div className={styles.modalTier}>
+                <span className={styles.modalTierIcon}>{quotaIcon}</span>
+                <div>
+                  <p className={styles.modalTierLabel}>Текущий тариф</p>
+                  <h3>{tierLabel}</h3>
+                </div>
+              </div>
+              <div className={styles.modalRemain}>Осталось: {quota.remaining_entries}</div>
+            </div>
+
+            <div className={styles.metric}>
+              <div className={styles.metricRow}>
+                <span>Записи сегодня</span>
+                <strong>
+                  {quota.used_entries_today} / {quota.max_entries_per_day}
+                </strong>
+              </div>
+              <div className={styles.progress}>
+                <span style={{ width: `${entriesPercent}%` }} />
+              </div>
+            </div>
+
+            <div className={styles.metric}>
+              <div className={styles.metricRow}>
+                <span>Длительность сегодня</span>
+                <strong>
+                  {Math.floor(quota.used_duration_today_seconds / 60)} /{' '}
+                  {Math.floor(quota.max_duration_per_day_seconds / 60)} мин
+                </strong>
+              </div>
+              <div className={styles.progress}>
+                <span style={{ width: `${durationPercent}%` }} />
+              </div>
+            </div>
+
+            {quota.is_trial_active ? (
+              <p className={styles.trialBadge}>Пробный премиум активен: {quota.trial_days_left} дн.</p>
+            ) : null}
+            {!quota.is_trial_active && quota.tier !== 'premium' ? (
+              <a href="/pricing" className={styles.pricingLink}>
+                Перейти к тарифам и активировать пробный период
+              </a>
+            ) : null}
+            <button className={styles.closeBtn} onClick={() => setQuotaOpen(false)}>
+              Закрыть
+            </button>
           </div>
         </div>
       )}

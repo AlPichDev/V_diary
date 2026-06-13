@@ -14,6 +14,10 @@ service AuthService {
   rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  rpc CheckAdmin(CheckAdminRequest) returns (CheckAdminResponse);
+  rpc CheckBlocked(CheckBlockedRequest) returns (CheckBlockedResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc ActivateTrial(ActivateTrialRequest) returns (ActivateTrialResponse);
 }
 
 // Register
@@ -94,4 +98,50 @@ message User {
   string username = 3;
   google.protobuf.Timestamp created_at = 4;
   google.protobuf.Timestamp updated_at = 5;
+  bool is_admin = 6;
+  bool is_blocked = 7;
+  string block_reason = 8;
+  google.protobuf.Timestamp blocked_at = 9;
+  string tier = 10;
+  bool trial_used = 11;
+  google.protobuf.Timestamp trial_activated_at = 12;
+  google.protobuf.Timestamp trial_ends_at = 13;
+}
+
+message CheckAdminRequest {
+  string user_id = 1;
+}
+
+message CheckAdminResponse {
+  bool is_admin = 1;
+}
+
+message CheckBlockedRequest {
+  string user_id = 1;
+}
+
+message CheckBlockedResponse {
+  bool is_blocked = 1;
+  string reason = 2;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+  string effective_tier = 2;
+  bool is_trial_active = 3;
+}
+
+message ActivateTrialRequest {
+  string user_id = 1;
+}
+
+message ActivateTrialResponse {
+  bool success = 1;
+  User user = 2;
+  string effective_tier = 3;
+  bool is_trial_active = 4;
 }

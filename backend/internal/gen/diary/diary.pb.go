@@ -438,6 +438,90 @@ func (x *ListEntriesResponse) GetPageSize() int32 {
 	return 0
 }
 
+type EntryFilters struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	DateFrom      int64                  `protobuf:"varint,2,opt,name=date_from,json=dateFrom,proto3" json:"date_from,omitempty"`
+	DateTo        int64                  `protobuf:"varint,3,opt,name=date_to,json=dateTo,proto3" json:"date_to,omitempty"`
+	Emotion       string                 `protobuf:"bytes,4,opt,name=emotion,proto3" json:"emotion,omitempty"`
+	Sentiment     string                 `protobuf:"bytes,5,opt,name=sentiment,proto3" json:"sentiment,omitempty"`
+	Status        string                 `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EntryFilters) Reset() {
+	*x = EntryFilters{}
+	mi := &file_diary_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EntryFilters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EntryFilters) ProtoMessage() {}
+
+func (x *EntryFilters) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EntryFilters.ProtoReflect.Descriptor instead.
+func (*EntryFilters) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *EntryFilters) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *EntryFilters) GetDateFrom() int64 {
+	if x != nil {
+		return x.DateFrom
+	}
+	return 0
+}
+
+func (x *EntryFilters) GetDateTo() int64 {
+	if x != nil {
+		return x.DateTo
+	}
+	return 0
+}
+
+func (x *EntryFilters) GetEmotion() string {
+	if x != nil {
+		return x.Emotion
+	}
+	return ""
+}
+
+func (x *EntryFilters) GetSentiment() string {
+	if x != nil {
+		return x.Sentiment
+	}
+	return ""
+}
+
+func (x *EntryFilters) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
 // Update Entry
 type UpdateEntryRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -451,7 +535,7 @@ type UpdateEntryRequest struct {
 
 func (x *UpdateEntryRequest) Reset() {
 	*x = UpdateEntryRequest{}
-	mi := &file_diary_proto_msgTypes[6]
+	mi := &file_diary_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -463,7 +547,7 @@ func (x *UpdateEntryRequest) String() string {
 func (*UpdateEntryRequest) ProtoMessage() {}
 
 func (x *UpdateEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[6]
+	mi := &file_diary_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -476,7 +560,7 @@ func (x *UpdateEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEntryRequest.ProtoReflect.Descriptor instead.
 func (*UpdateEntryRequest) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{6}
+	return file_diary_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UpdateEntryRequest) GetEntryId() string {
@@ -516,7 +600,7 @@ type UpdateEntryResponse struct {
 
 func (x *UpdateEntryResponse) Reset() {
 	*x = UpdateEntryResponse{}
-	mi := &file_diary_proto_msgTypes[7]
+	mi := &file_diary_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -528,7 +612,7 @@ func (x *UpdateEntryResponse) String() string {
 func (*UpdateEntryResponse) ProtoMessage() {}
 
 func (x *UpdateEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[7]
+	mi := &file_diary_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -541,7 +625,7 @@ func (x *UpdateEntryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEntryResponse.ProtoReflect.Descriptor instead.
 func (*UpdateEntryResponse) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{7}
+	return file_diary_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *UpdateEntryResponse) GetEntry() *DiaryEntry {
@@ -562,7 +646,7 @@ type DeleteEntryRequest struct {
 
 func (x *DeleteEntryRequest) Reset() {
 	*x = DeleteEntryRequest{}
-	mi := &file_diary_proto_msgTypes[8]
+	mi := &file_diary_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -574,7 +658,7 @@ func (x *DeleteEntryRequest) String() string {
 func (*DeleteEntryRequest) ProtoMessage() {}
 
 func (x *DeleteEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[8]
+	mi := &file_diary_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -587,7 +671,7 @@ func (x *DeleteEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEntryRequest.ProtoReflect.Descriptor instead.
 func (*DeleteEntryRequest) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{8}
+	return file_diary_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DeleteEntryRequest) GetEntryId() string {
@@ -613,7 +697,7 @@ type DeleteEntryResponse struct {
 
 func (x *DeleteEntryResponse) Reset() {
 	*x = DeleteEntryResponse{}
-	mi := &file_diary_proto_msgTypes[9]
+	mi := &file_diary_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -625,7 +709,7 @@ func (x *DeleteEntryResponse) String() string {
 func (*DeleteEntryResponse) ProtoMessage() {}
 
 func (x *DeleteEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[9]
+	mi := &file_diary_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -638,10 +722,426 @@ func (x *DeleteEntryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEntryResponse.ProtoReflect.Descriptor instead.
 func (*DeleteEntryResponse) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{9}
+	return file_diary_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteEntryResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+type GetEntriesByUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Filters       *EntryFilters          `protobuf:"bytes,2,opt,name=filters,proto3" json:"filters,omitempty"`
+	Page          int32                  `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEntriesByUserRequest) Reset() {
+	*x = GetEntriesByUserRequest{}
+	mi := &file_diary_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEntriesByUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEntriesByUserRequest) ProtoMessage() {}
+
+func (x *GetEntriesByUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEntriesByUserRequest.ProtoReflect.Descriptor instead.
+func (*GetEntriesByUserRequest) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetEntriesByUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *GetEntriesByUserRequest) GetFilters() *EntryFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
+func (x *GetEntriesByUserRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *GetEntriesByUserRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+type GetEntriesByUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*DiaryEntry          `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetEntriesByUserResponse) Reset() {
+	*x = GetEntriesByUserResponse{}
+	mi := &file_diary_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetEntriesByUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetEntriesByUserResponse) ProtoMessage() {}
+
+func (x *GetEntriesByUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetEntriesByUserResponse.ProtoReflect.Descriptor instead.
+func (*GetEntriesByUserResponse) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetEntriesByUserResponse) GetEntries() []*DiaryEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *GetEntriesByUserResponse) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type GetAllEntriesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Filters       *EntryFilters          `protobuf:"bytes,1,opt,name=filters,proto3" json:"filters,omitempty"`
+	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllEntriesRequest) Reset() {
+	*x = GetAllEntriesRequest{}
+	mi := &file_diary_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllEntriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllEntriesRequest) ProtoMessage() {}
+
+func (x *GetAllEntriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllEntriesRequest.ProtoReflect.Descriptor instead.
+func (*GetAllEntriesRequest) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *GetAllEntriesRequest) GetFilters() *EntryFilters {
+	if x != nil {
+		return x.Filters
+	}
+	return nil
+}
+
+func (x *GetAllEntriesRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *GetAllEntriesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+type GetAllEntriesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*DiaryEntry          `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllEntriesResponse) Reset() {
+	*x = GetAllEntriesResponse{}
+	mi := &file_diary_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllEntriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllEntriesResponse) ProtoMessage() {}
+
+func (x *GetAllEntriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllEntriesResponse.ProtoReflect.Descriptor instead.
+func (*GetAllEntriesResponse) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetAllEntriesResponse) GetEntries() []*DiaryEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *GetAllEntriesResponse) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type DeleteEntryByAdminRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	AdminUserId   string                 `protobuf:"bytes,2,opt,name=admin_user_id,json=adminUserId,proto3" json:"admin_user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteEntryByAdminRequest) Reset() {
+	*x = DeleteEntryByAdminRequest{}
+	mi := &file_diary_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteEntryByAdminRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteEntryByAdminRequest) ProtoMessage() {}
+
+func (x *DeleteEntryByAdminRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteEntryByAdminRequest.ProtoReflect.Descriptor instead.
+func (*DeleteEntryByAdminRequest) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *DeleteEntryByAdminRequest) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+func (x *DeleteEntryByAdminRequest) GetAdminUserId() string {
+	if x != nil {
+		return x.AdminUserId
+	}
+	return ""
+}
+
+type DeleteEntryByAdminResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteEntryByAdminResponse) Reset() {
+	*x = DeleteEntryByAdminResponse{}
+	mi := &file_diary_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteEntryByAdminResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteEntryByAdminResponse) ProtoMessage() {}
+
+func (x *DeleteEntryByAdminResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteEntryByAdminResponse.ProtoReflect.Descriptor instead.
+func (*DeleteEntryByAdminResponse) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *DeleteEntryByAdminResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+type ReprocessEntryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReprocessEntryRequest) Reset() {
+	*x = ReprocessEntryRequest{}
+	mi := &file_diary_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReprocessEntryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReprocessEntryRequest) ProtoMessage() {}
+
+func (x *ReprocessEntryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReprocessEntryRequest.ProtoReflect.Descriptor instead.
+func (*ReprocessEntryRequest) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ReprocessEntryRequest) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+type ReprocessEntryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReprocessEntryResponse) Reset() {
+	*x = ReprocessEntryResponse{}
+	mi := &file_diary_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReprocessEntryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReprocessEntryResponse) ProtoMessage() {}
+
+func (x *ReprocessEntryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_diary_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReprocessEntryResponse.ProtoReflect.Descriptor instead.
+func (*ReprocessEntryResponse) Descriptor() ([]byte, []int) {
+	return file_diary_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ReprocessEntryResponse) GetSuccess() bool {
 	if x != nil {
 		return x.Success
 	}
@@ -661,7 +1161,7 @@ type UpdateTranscriptionRequest struct {
 
 func (x *UpdateTranscriptionRequest) Reset() {
 	*x = UpdateTranscriptionRequest{}
-	mi := &file_diary_proto_msgTypes[10]
+	mi := &file_diary_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -673,7 +1173,7 @@ func (x *UpdateTranscriptionRequest) String() string {
 func (*UpdateTranscriptionRequest) ProtoMessage() {}
 
 func (x *UpdateTranscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[10]
+	mi := &file_diary_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -686,7 +1186,7 @@ func (x *UpdateTranscriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTranscriptionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTranscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{10}
+	return file_diary_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UpdateTranscriptionRequest) GetEntryId() string {
@@ -726,7 +1226,7 @@ type UpdateTranscriptionResponse struct {
 
 func (x *UpdateTranscriptionResponse) Reset() {
 	*x = UpdateTranscriptionResponse{}
-	mi := &file_diary_proto_msgTypes[11]
+	mi := &file_diary_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -738,7 +1238,7 @@ func (x *UpdateTranscriptionResponse) String() string {
 func (*UpdateTranscriptionResponse) ProtoMessage() {}
 
 func (x *UpdateTranscriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[11]
+	mi := &file_diary_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -751,7 +1251,7 @@ func (x *UpdateTranscriptionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTranscriptionResponse.ProtoReflect.Descriptor instead.
 func (*UpdateTranscriptionResponse) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{11}
+	return file_diary_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UpdateTranscriptionResponse) GetSuccess() bool {
@@ -775,7 +1275,7 @@ type UpdateAnalysisRequest struct {
 
 func (x *UpdateAnalysisRequest) Reset() {
 	*x = UpdateAnalysisRequest{}
-	mi := &file_diary_proto_msgTypes[12]
+	mi := &file_diary_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -787,7 +1287,7 @@ func (x *UpdateAnalysisRequest) String() string {
 func (*UpdateAnalysisRequest) ProtoMessage() {}
 
 func (x *UpdateAnalysisRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[12]
+	mi := &file_diary_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -800,7 +1300,7 @@ func (x *UpdateAnalysisRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAnalysisRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAnalysisRequest) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{12}
+	return file_diary_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *UpdateAnalysisRequest) GetEntryId() string {
@@ -847,7 +1347,7 @@ type UpdateAnalysisResponse struct {
 
 func (x *UpdateAnalysisResponse) Reset() {
 	*x = UpdateAnalysisResponse{}
-	mi := &file_diary_proto_msgTypes[13]
+	mi := &file_diary_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -859,7 +1359,7 @@ func (x *UpdateAnalysisResponse) String() string {
 func (*UpdateAnalysisResponse) ProtoMessage() {}
 
 func (x *UpdateAnalysisResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[13]
+	mi := &file_diary_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -872,7 +1372,7 @@ func (x *UpdateAnalysisResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAnalysisResponse.ProtoReflect.Descriptor instead.
 func (*UpdateAnalysisResponse) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{13}
+	return file_diary_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *UpdateAnalysisResponse) GetSuccess() bool {
@@ -907,7 +1407,7 @@ type DiaryEntry struct {
 
 func (x *DiaryEntry) Reset() {
 	*x = DiaryEntry{}
-	mi := &file_diary_proto_msgTypes[14]
+	mi := &file_diary_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -919,7 +1419,7 @@ func (x *DiaryEntry) String() string {
 func (*DiaryEntry) ProtoMessage() {}
 
 func (x *DiaryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[14]
+	mi := &file_diary_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -932,7 +1432,7 @@ func (x *DiaryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiaryEntry.ProtoReflect.Descriptor instead.
 func (*DiaryEntry) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{14}
+	return file_diary_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DiaryEntry) GetId() string {
@@ -1058,7 +1558,7 @@ type TranscriptionSegment struct {
 
 func (x *TranscriptionSegment) Reset() {
 	*x = TranscriptionSegment{}
-	mi := &file_diary_proto_msgTypes[15]
+	mi := &file_diary_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1070,7 +1570,7 @@ func (x *TranscriptionSegment) String() string {
 func (*TranscriptionSegment) ProtoMessage() {}
 
 func (x *TranscriptionSegment) ProtoReflect() protoreflect.Message {
-	mi := &file_diary_proto_msgTypes[15]
+	mi := &file_diary_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1083,7 +1583,7 @@ func (x *TranscriptionSegment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TranscriptionSegment.ProtoReflect.Descriptor instead.
 func (*TranscriptionSegment) Descriptor() ([]byte, []int) {
-	return file_diary_proto_rawDescGZIP(), []int{15}
+	return file_diary_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *TranscriptionSegment) GetStartTimeMs() int32 {
@@ -1135,7 +1635,14 @@ const file_diary_proto_rawDesc = "" +
 	"\aentries\x18\x01 \x03(\v2\x11.diary.DiaryEntryR\aentries\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"r\n" +
+	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\xad\x01\n" +
+	"\fEntryFilters\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
+	"\tdate_from\x18\x02 \x01(\x03R\bdateFrom\x12\x17\n" +
+	"\adate_to\x18\x03 \x01(\x03R\x06dateTo\x12\x18\n" +
+	"\aemotion\x18\x04 \x01(\tR\aemotion\x12\x1c\n" +
+	"\tsentiment\x18\x05 \x01(\tR\tsentiment\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\tR\x06status\"r\n" +
 	"\x12UpdateEntryRequest\x12\x19\n" +
 	"\bentry_id\x18\x01 \x01(\tR\aentryId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x14\n" +
@@ -1147,6 +1654,30 @@ const file_diary_proto_rawDesc = "" +
 	"\bentry_id\x18\x01 \x01(\tR\aentryId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"/\n" +
 	"\x13DeleteEntryResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"\x92\x01\n" +
+	"\x17GetEntriesByUserRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12-\n" +
+	"\afilters\x18\x02 \x01(\v2\x13.diary.EntryFiltersR\afilters\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"]\n" +
+	"\x18GetEntriesByUserResponse\x12+\n" +
+	"\aentries\x18\x01 \x03(\v2\x11.diary.DiaryEntryR\aentries\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"v\n" +
+	"\x14GetAllEntriesRequest\x12-\n" +
+	"\afilters\x18\x01 \x01(\v2\x13.diary.EntryFiltersR\afilters\x12\x12\n" +
+	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\"Z\n" +
+	"\x15GetAllEntriesResponse\x12+\n" +
+	"\aentries\x18\x01 \x03(\v2\x11.diary.DiaryEntryR\aentries\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"Z\n" +
+	"\x19DeleteEntryByAdminRequest\x12\x19\n" +
+	"\bentry_id\x18\x01 \x01(\tR\aentryId\x12\"\n" +
+	"\radmin_user_id\x18\x02 \x01(\tR\vadminUserId\"6\n" +
+	"\x1aDeleteEntryByAdminResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\"2\n" +
+	"\x15ReprocessEntryRequest\x12\x19\n" +
+	"\bentry_id\x18\x01 \x01(\tR\aentryId\"2\n" +
+	"\x16ReprocessEntryResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\"\xb2\x01\n" +
 	"\x1aUpdateTranscriptionRequest\x12\x19\n" +
 	"\bentry_id\x18\x01 \x01(\tR\aentryId\x12$\n" +
@@ -1196,7 +1727,7 @@ const file_diary_proto_rawDesc = "" +
 	"\tANALYZING\x10\x04\x12\r\n" +
 	"\tCOMPLETED\x10\x05\x12\n" +
 	"\n" +
-	"\x06FAILED\x10\x062\x90\x04\n" +
+	"\x06FAILED\x10\x062\xdb\x06\n" +
 	"\fDiaryService\x12D\n" +
 	"\vCreateEntry\x12\x19.diary.CreateEntryRequest\x1a\x1a.diary.CreateEntryResponse\x12;\n" +
 	"\bGetEntry\x12\x16.diary.GetEntryRequest\x1a\x17.diary.GetEntryResponse\x12D\n" +
@@ -1204,7 +1735,11 @@ const file_diary_proto_rawDesc = "" +
 	"\vUpdateEntry\x12\x19.diary.UpdateEntryRequest\x1a\x1a.diary.UpdateEntryResponse\x12D\n" +
 	"\vDeleteEntry\x12\x19.diary.DeleteEntryRequest\x1a\x1a.diary.DeleteEntryResponse\x12\\\n" +
 	"\x13UpdateTranscription\x12!.diary.UpdateTranscriptionRequest\x1a\".diary.UpdateTranscriptionResponse\x12M\n" +
-	"\x0eUpdateAnalysis\x12\x1c.diary.UpdateAnalysisRequest\x1a\x1d.diary.UpdateAnalysisResponseB3Z1github.com/voice-diary/backend/internal/gen/diaryb\x06proto3"
+	"\x0eUpdateAnalysis\x12\x1c.diary.UpdateAnalysisRequest\x1a\x1d.diary.UpdateAnalysisResponse\x12S\n" +
+	"\x10GetEntriesByUser\x12\x1e.diary.GetEntriesByUserRequest\x1a\x1f.diary.GetEntriesByUserResponse\x12J\n" +
+	"\rGetAllEntries\x12\x1b.diary.GetAllEntriesRequest\x1a\x1c.diary.GetAllEntriesResponse\x12Y\n" +
+	"\x12DeleteEntryByAdmin\x12 .diary.DeleteEntryByAdminRequest\x1a!.diary.DeleteEntryByAdminResponse\x12M\n" +
+	"\x0eReprocessEntry\x12\x1c.diary.ReprocessEntryRequest\x1a\x1d.diary.ReprocessEntryResponseB3Z1github.com/voice-diary/backend/internal/gen/diaryb\x06proto3"
 
 var (
 	file_diary_proto_rawDescOnce sync.Once
@@ -1219,7 +1754,7 @@ func file_diary_proto_rawDescGZIP() []byte {
 }
 
 var file_diary_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_diary_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_diary_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_diary_proto_goTypes = []any{
 	(ProcessingStatus)(0),               // 0: diary.ProcessingStatus
 	(*CreateEntryRequest)(nil),          // 1: diary.CreateEntryRequest
@@ -1228,47 +1763,68 @@ var file_diary_proto_goTypes = []any{
 	(*GetEntryResponse)(nil),            // 4: diary.GetEntryResponse
 	(*ListEntriesRequest)(nil),          // 5: diary.ListEntriesRequest
 	(*ListEntriesResponse)(nil),         // 6: diary.ListEntriesResponse
-	(*UpdateEntryRequest)(nil),          // 7: diary.UpdateEntryRequest
-	(*UpdateEntryResponse)(nil),         // 8: diary.UpdateEntryResponse
-	(*DeleteEntryRequest)(nil),          // 9: diary.DeleteEntryRequest
-	(*DeleteEntryResponse)(nil),         // 10: diary.DeleteEntryResponse
-	(*UpdateTranscriptionRequest)(nil),  // 11: diary.UpdateTranscriptionRequest
-	(*UpdateTranscriptionResponse)(nil), // 12: diary.UpdateTranscriptionResponse
-	(*UpdateAnalysisRequest)(nil),       // 13: diary.UpdateAnalysisRequest
-	(*UpdateAnalysisResponse)(nil),      // 14: diary.UpdateAnalysisResponse
-	(*DiaryEntry)(nil),                  // 15: diary.DiaryEntry
-	(*TranscriptionSegment)(nil),        // 16: diary.TranscriptionSegment
-	(*timestamppb.Timestamp)(nil),       // 17: google.protobuf.Timestamp
+	(*EntryFilters)(nil),                // 7: diary.EntryFilters
+	(*UpdateEntryRequest)(nil),          // 8: diary.UpdateEntryRequest
+	(*UpdateEntryResponse)(nil),         // 9: diary.UpdateEntryResponse
+	(*DeleteEntryRequest)(nil),          // 10: diary.DeleteEntryRequest
+	(*DeleteEntryResponse)(nil),         // 11: diary.DeleteEntryResponse
+	(*GetEntriesByUserRequest)(nil),     // 12: diary.GetEntriesByUserRequest
+	(*GetEntriesByUserResponse)(nil),    // 13: diary.GetEntriesByUserResponse
+	(*GetAllEntriesRequest)(nil),        // 14: diary.GetAllEntriesRequest
+	(*GetAllEntriesResponse)(nil),       // 15: diary.GetAllEntriesResponse
+	(*DeleteEntryByAdminRequest)(nil),   // 16: diary.DeleteEntryByAdminRequest
+	(*DeleteEntryByAdminResponse)(nil),  // 17: diary.DeleteEntryByAdminResponse
+	(*ReprocessEntryRequest)(nil),       // 18: diary.ReprocessEntryRequest
+	(*ReprocessEntryResponse)(nil),      // 19: diary.ReprocessEntryResponse
+	(*UpdateTranscriptionRequest)(nil),  // 20: diary.UpdateTranscriptionRequest
+	(*UpdateTranscriptionResponse)(nil), // 21: diary.UpdateTranscriptionResponse
+	(*UpdateAnalysisRequest)(nil),       // 22: diary.UpdateAnalysisRequest
+	(*UpdateAnalysisResponse)(nil),      // 23: diary.UpdateAnalysisResponse
+	(*DiaryEntry)(nil),                  // 24: diary.DiaryEntry
+	(*TranscriptionSegment)(nil),        // 25: diary.TranscriptionSegment
+	(*timestamppb.Timestamp)(nil),       // 26: google.protobuf.Timestamp
 }
 var file_diary_proto_depIdxs = []int32{
-	15, // 0: diary.CreateEntryResponse.entry:type_name -> diary.DiaryEntry
-	15, // 1: diary.GetEntryResponse.entry:type_name -> diary.DiaryEntry
-	15, // 2: diary.ListEntriesResponse.entries:type_name -> diary.DiaryEntry
-	15, // 3: diary.UpdateEntryResponse.entry:type_name -> diary.DiaryEntry
-	16, // 4: diary.UpdateTranscriptionRequest.segments:type_name -> diary.TranscriptionSegment
-	16, // 5: diary.DiaryEntry.segments:type_name -> diary.TranscriptionSegment
-	0,  // 6: diary.DiaryEntry.status:type_name -> diary.ProcessingStatus
-	17, // 7: diary.DiaryEntry.created_at:type_name -> google.protobuf.Timestamp
-	17, // 8: diary.DiaryEntry.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 9: diary.DiaryService.CreateEntry:input_type -> diary.CreateEntryRequest
-	3,  // 10: diary.DiaryService.GetEntry:input_type -> diary.GetEntryRequest
-	5,  // 11: diary.DiaryService.ListEntries:input_type -> diary.ListEntriesRequest
-	7,  // 12: diary.DiaryService.UpdateEntry:input_type -> diary.UpdateEntryRequest
-	9,  // 13: diary.DiaryService.DeleteEntry:input_type -> diary.DeleteEntryRequest
-	11, // 14: diary.DiaryService.UpdateTranscription:input_type -> diary.UpdateTranscriptionRequest
-	13, // 15: diary.DiaryService.UpdateAnalysis:input_type -> diary.UpdateAnalysisRequest
-	2,  // 16: diary.DiaryService.CreateEntry:output_type -> diary.CreateEntryResponse
-	4,  // 17: diary.DiaryService.GetEntry:output_type -> diary.GetEntryResponse
-	6,  // 18: diary.DiaryService.ListEntries:output_type -> diary.ListEntriesResponse
-	8,  // 19: diary.DiaryService.UpdateEntry:output_type -> diary.UpdateEntryResponse
-	10, // 20: diary.DiaryService.DeleteEntry:output_type -> diary.DeleteEntryResponse
-	12, // 21: diary.DiaryService.UpdateTranscription:output_type -> diary.UpdateTranscriptionResponse
-	14, // 22: diary.DiaryService.UpdateAnalysis:output_type -> diary.UpdateAnalysisResponse
-	16, // [16:23] is the sub-list for method output_type
-	9,  // [9:16] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	24, // 0: diary.CreateEntryResponse.entry:type_name -> diary.DiaryEntry
+	24, // 1: diary.GetEntryResponse.entry:type_name -> diary.DiaryEntry
+	24, // 2: diary.ListEntriesResponse.entries:type_name -> diary.DiaryEntry
+	24, // 3: diary.UpdateEntryResponse.entry:type_name -> diary.DiaryEntry
+	7,  // 4: diary.GetEntriesByUserRequest.filters:type_name -> diary.EntryFilters
+	24, // 5: diary.GetEntriesByUserResponse.entries:type_name -> diary.DiaryEntry
+	7,  // 6: diary.GetAllEntriesRequest.filters:type_name -> diary.EntryFilters
+	24, // 7: diary.GetAllEntriesResponse.entries:type_name -> diary.DiaryEntry
+	25, // 8: diary.UpdateTranscriptionRequest.segments:type_name -> diary.TranscriptionSegment
+	25, // 9: diary.DiaryEntry.segments:type_name -> diary.TranscriptionSegment
+	0,  // 10: diary.DiaryEntry.status:type_name -> diary.ProcessingStatus
+	26, // 11: diary.DiaryEntry.created_at:type_name -> google.protobuf.Timestamp
+	26, // 12: diary.DiaryEntry.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 13: diary.DiaryService.CreateEntry:input_type -> diary.CreateEntryRequest
+	3,  // 14: diary.DiaryService.GetEntry:input_type -> diary.GetEntryRequest
+	5,  // 15: diary.DiaryService.ListEntries:input_type -> diary.ListEntriesRequest
+	8,  // 16: diary.DiaryService.UpdateEntry:input_type -> diary.UpdateEntryRequest
+	10, // 17: diary.DiaryService.DeleteEntry:input_type -> diary.DeleteEntryRequest
+	20, // 18: diary.DiaryService.UpdateTranscription:input_type -> diary.UpdateTranscriptionRequest
+	22, // 19: diary.DiaryService.UpdateAnalysis:input_type -> diary.UpdateAnalysisRequest
+	12, // 20: diary.DiaryService.GetEntriesByUser:input_type -> diary.GetEntriesByUserRequest
+	14, // 21: diary.DiaryService.GetAllEntries:input_type -> diary.GetAllEntriesRequest
+	16, // 22: diary.DiaryService.DeleteEntryByAdmin:input_type -> diary.DeleteEntryByAdminRequest
+	18, // 23: diary.DiaryService.ReprocessEntry:input_type -> diary.ReprocessEntryRequest
+	2,  // 24: diary.DiaryService.CreateEntry:output_type -> diary.CreateEntryResponse
+	4,  // 25: diary.DiaryService.GetEntry:output_type -> diary.GetEntryResponse
+	6,  // 26: diary.DiaryService.ListEntries:output_type -> diary.ListEntriesResponse
+	9,  // 27: diary.DiaryService.UpdateEntry:output_type -> diary.UpdateEntryResponse
+	11, // 28: diary.DiaryService.DeleteEntry:output_type -> diary.DeleteEntryResponse
+	21, // 29: diary.DiaryService.UpdateTranscription:output_type -> diary.UpdateTranscriptionResponse
+	23, // 30: diary.DiaryService.UpdateAnalysis:output_type -> diary.UpdateAnalysisResponse
+	13, // 31: diary.DiaryService.GetEntriesByUser:output_type -> diary.GetEntriesByUserResponse
+	15, // 32: diary.DiaryService.GetAllEntries:output_type -> diary.GetAllEntriesResponse
+	17, // 33: diary.DiaryService.DeleteEntryByAdmin:output_type -> diary.DeleteEntryByAdminResponse
+	19, // 34: diary.DiaryService.ReprocessEntry:output_type -> diary.ReprocessEntryResponse
+	24, // [24:35] is the sub-list for method output_type
+	13, // [13:24] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_diary_proto_init() }
@@ -1282,7 +1838,7 @@ func file_diary_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_diary_proto_rawDesc), len(file_diary_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   16,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

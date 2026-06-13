@@ -14,6 +14,7 @@ require (
 	github.com/redis/go-redis/v9 v9.4.0
 	github.com/rs/cors v1.10.1
 	github.com/voice-diary/backend/internal/gen/auth v0.0.0-00010101000000-000000000000
+	github.com/voice-diary/backend/internal/gen/admin v0.0.0-00010101000000-000000000000
 	github.com/voice-diary/backend/internal/gen/diary v0.0.0-00010101000000-000000000000
 	github.com/voice-diary/backend/internal/gen/notification v0.0.0-00010101000000-000000000000
 	github.com/voice-diary/backend/internal/gen/search v0.0.0-00010101000000-000000000000
@@ -54,6 +55,8 @@ replace github.com/voice-diary/backend => ./
 
 // Replace for generated protobuf packages (each in its own subdirectory)
 replace github.com/voice-diary/backend/internal/gen/auth => ./internal/gen/auth
+
+replace github.com/voice-diary/backend/internal/gen/admin => ./internal/gen/admin
 
 replace github.com/voice-diary/backend/internal/gen/diary => ./internal/gen/diary
 
